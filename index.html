@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#1d4ed8" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SS Mobile - Mobile Shop Manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,19 +26,14 @@
         ]
       };
       const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      const manifestLink = document.createElement("link");
-      manifestLink.rel = "manifest";
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-
-      const appleIcon = document.createElement("link");
-      appleIcon.rel = "apple-touch-icon";
-      appleIcon.href = iconUrl;
-      document.head.appendChild(appleIcon);
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(link);
 
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         const swCode = `
-          const CACHE_NAME = 'ss-mobile-pwa-v3';
+          const CACHE_NAME = 'ss-mobile-complete-v4';
           self.addEventListener('install', e => {
             e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
             self.skipWaiting();
@@ -64,39 +57,18 @@
   </script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --success: #16a34a;
-      --warning: #d97706;
-      --danger: #dc2626;
-      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
-      --radius: 14px;
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --text: #0f172a;
+      --muted: #64748b; --border: #e2e8f0; --primary: #1d4ed8; --primary-soft: #eff6ff;
+      --success: #16a34a; --warning: #d97706; --danger: #dc2626;
+      --shadow: 0 6px 22px rgba(15,23,42,0.06); --radius: 14px;
     }
     body.dark {
-      --bg: #090e1a;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #3b82f6;
-      --primary-soft: rgba(59, 130, 246, 0.14);
-      --shadow: 0 6px 22px rgba(0, 0, 0, 0.38);
+      --bg: #090e1a; --surface: #111827; --surface-2: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --primary: #3b82f6; --primary-soft: rgba(59,130,246,0.14);
+      --shadow: 0 6px 22px rgba(0,0,0,0.38);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.48;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { font-family: 'Inter', 'Noto Sans Gujarati', sans-serif; background: var(--bg); color: var(--text); line-height: 1.48; }
     button, input, select, textarea { font-family: 'Inter', 'Noto Sans Gujarati', sans-serif; color: var(--text); }
     .app-shell { display: flex; min-height: 100vh; }
     .sidebar {
@@ -108,10 +80,7 @@
       display: flex; align-items: center; gap: 10px; padding: 8px 10px 14px;
       border-bottom: 1px solid var(--border); margin-bottom: 6px;
     }
-    .brand-logo-img {
-      width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
-      border: 1px solid var(--border); flex-shrink: 0; background: #fff;
-    }
+    .brand-logo-img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #fff; flex-shrink: 0; }
     .brand-badge {
       width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #1d4ed8, #2563eb);
       color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0;
@@ -119,7 +88,6 @@
     .nav-btn {
       width: 100%; text-align: left; border: none; background: transparent; padding: 9px 12px;
       border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 500;
-      display: flex; align-items: center; justify-content: space-between;
     }
     .nav-btn:hover { background: var(--surface-2); }
     .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
@@ -131,12 +99,9 @@
     }
     .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .content { padding: 18px; max-width: 1460px; width: 100%; margin: 0 auto; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; box-shadow: var(--shadow);
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .kpi-card { cursor: pointer; }
     .kpi-card:hover { border-color: var(--primary); }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -188,9 +153,7 @@
     .invoice-box { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; padding: 22px; }
     .invoice-box.thermal { max-width: 350px; margin: 0 auto; padding: 14px; font-size: 12px; }
     .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); }
-    .menu-toggle { display: none; }
-    .sidebar-backdrop { display: none; }
-    .mobile-bottom-nav { display: none; }
+    .menu-toggle, .sidebar-backdrop, .mobile-bottom-nav { display: none; }
     .preview-box {
       display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px;
       background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px;
@@ -232,156 +195,68 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
 
+    const DEFAULT_FIREBASE_URL = "https://ss-mobile-shop-default-rtdb.asia-southeast1.firebasedatabase.app";
+
     const I18N = {
       en: {
-        appName: "SS Mobile",
-        subTitle: "Mobile Shop Manager",
-        loginTitle: "Shop Login",
-        username: "Login Name",
-        password: "Password",
-        loginBtn: "Sign In",
-        logout: "Logout",
-        dashboard: "Dashboard",
-        purchases: "Purchases",
-        inventory: "Inventory",
-        pos: "POS Billing",
-        invoices: "Invoices (Sell & Purchase)",
-        salesInvoices: "Sell Invoices",
-        purchaseInvoices: "Purchase Invoices",
-        returns: "Returns & IMEI",
-        udhar: "Udhar & Refunds",
-        accessories: "Accessories",
-        expenses: "Expenses",
-        ledgers: "Customers & Suppliers",
-        reports: "Profit/Loss & Excel",
-        settings: "Settings & Live Sync",
-        todaySales: "Today's Sales",
-        todayPurchases: "Today's Purchases",
-        monthlySales: "Monthly Sales",
-        grossProfit: "Gross Profit",
-        netProfit: "Net Profit / Loss",
-        stockQty: "Available Stock",
-        stockValue: "Stock Investment",
-        customerUdhar: "Customer Udhar",
-        supplierUdhar: "Udhar Payable",
-        totalExpenses: "Total Expenses",
-        totalRefunds: "Total Refunds",
-        all: "All",
-        newItem: "New",
-        usedItem: "Used",
-        cash: "Cash",
-        online: "Online",
-        udhar: "Udhar",
-        paid: "Paid",
-        returned: "Returned",
-        available: "Available",
-        sold: "Sold",
-        savePurchase: "Save Purchase & Add Stock",
-        completeSale: "Generate Bill & Complete Sale",
-        markPaid: "Mark Paid",
-        processReturn: "Process IMEI Return",
-        saveRefund: "Save Refund",
-        saveExpense: "Save Expense",
-        editInvoice: "Edit Invoice",
-        exportExcel: "Export Excel (.xls)",
-        backupJson: "Download Backup (.json)",
-        restoreJson: "Restore Backup (.json)",
-        syncFirebase: "Save & Sync Live Now",
-        pullFirebase: "Load Data From Cloud",
-        liveConnected: "Live Sync Active",
-        localOnly: "Local Only",
-        syncingText: "Syncing...",
-        offlineBanner: "Offline",
-        onlineBanner: "Online",
-        printInvoice: "Print / Save PDF",
-        whatsappShare: "WhatsApp",
-        rate: "Rate (₹)",
-        qty: "Qty",
-        installApp: "Install App",
-        shopLogo: "Shop Logo",
-        shopStamp: "Stamp / Signature",
-        remove: "Remove",
-        showOnBill: "Show on Bill",
-        updateLogin: "Change Login Name & Password",
-        authorizedSign: "Stamp / Signature",
-        customerSign: "Customer Signature"
+        appName: "SS Mobile", subTitle: "Mobile Shop Manager", loginTitle: "Shop Login",
+        username: "Login Name", password: "Password", loginBtn: "Sign In", logout: "Logout",
+        dashboard: "Dashboard", purchases: "Purchases", inventory: "Inventory",
+        pos: "POS Billing", invoices: "Invoices (Sell & Purchase)",
+        salesInvoices: "Sell Invoices", purchaseInvoices: "Purchase Invoices",
+        returns: "Returns & IMEI", udhar: "Udhar & Refunds", accessories: "Accessories",
+        expenses: "Expenses", ledgers: "Customers & Suppliers",
+        reports: "Profit/Loss & Excel", settings: "Settings & Live Sync",
+        todaySales: "Today's Sales", todayPurchases: "Today's Purchases",
+        monthlySales: "Monthly Sales", grossProfit: "Gross Profit",
+        netProfit: "Net Profit / Loss", stockQty: "Available Stock",
+        stockValue: "Stock Investment", customerUdhar: "Customer Udhar",
+        supplierUdhar: "Udhar Payable", totalExpenses: "Total Expenses", totalRefunds: "Total Refunds",
+        all: "All", newItem: "New", usedItem: "Used", cash: "Cash", online: "Online",
+        udhar: "Udhar", paid: "Paid", returned: "Returned", available: "Available", sold: "Sold",
+        savePurchase: "Save Purchase & Add Stock", completeSale: "Generate Bill & Complete Sale",
+        markPaid: "Mark Paid", processReturn: "Process IMEI Return", saveRefund: "Save Refund",
+        saveExpense: "Save Expense", editInvoice: "Edit Invoice", exportExcel: "Export Excel (.xls)",
+        backupJson: "Download Backup (.json)", restoreJson: "Restore Backup (.json)",
+        syncFirebase: "Save & Sync Live Now", pullFirebase: "Load From Cloud",
+        liveConnected: "Live Sync Active", localOnly: "Local Only", syncingText: "Syncing...",
+        offlineBanner: "Offline", onlineBanner: "Online", printInvoice: "Print / Save PDF",
+        whatsappShare: "WhatsApp", rate: "Rate (₹)", qty: "Qty", installApp: "Install App",
+        shopLogo: "Shop Logo", shopStamp: "Stamp / Signature", remove: "Remove",
+        showOnBill: "Show on Bill", updateLogin: "Change Login Name & Password",
+        authorizedSign: "Stamp / Signature", customerSign: "Customer Signature"
       },
       gu: {
-        appName: "SS Mobile",
-        subTitle: "મોબાઈલ શોપ મેનેજર",
-        loginTitle: "શોપ લોગિન",
-        username: "લોગિન નામ",
-        password: "પાસવર્ડ",
-        loginBtn: "લોગિન કરો",
-        logout: "લોગઆઉટ",
-        dashboard: "ડેશબોર્ડ",
-        purchases: "ખરીદી (Purchase)",
-        inventory: "સ્ટોક (Inventory)",
-        pos: "બિલિંગ (POS)",
-        invoices: "બિલ (વેચાણ અને ખરીદી)",
-        salesInvoices: "વેચાણ બિલ (Sell)",
-        purchaseInvoices: "ખરીદી બિલ (Purchase)",
-        returns: "રિટર્ન અને IMEI",
-        udhar: "ઉધાર અને રિફંડ",
-        accessories: "એસેસરીઝ",
-        expenses: "દુકાનનો ખર્ચ",
-        ledgers: "ગ્રાહક અને સપ્લાયર",
-        reports: "નફો-ખોટ અને એક્સેલ",
-        settings: "સેટિંગ્સ અને લાઈવ સિંક",
-        todaySales: "આજનું વેચાણ",
-        todayPurchases: "આજની ખરીદી",
-        monthlySales: "માસિક વેચાણ",
-        grossProfit: "કુલ નફો",
-        netProfit: "ચોખ્ખો નફો / ખોટ",
-        stockQty: "ઉપલબ્ધ સ્ટોક",
-        stockValue: "સ્ટોક રોકાણ",
-        customerUdhar: "ગ્રાહક ઉધાર",
-        supplierUdhar: "ચૂકવવાના ઉધાર",
-        totalExpenses: "કુલ ખર્ચ",
-        totalRefunds: "કુલ રિફંડ",
-        all: "બધા",
-        newItem: "નવો (New)",
-        usedItem: "જૂનો (Used)",
-        cash: "રોકડ (Cash)",
-        online: "ઓનલાઈન (Online)",
-        udhar: "ઉધાર (Udhar)",
-        paid: "ભરેલ (Paid)",
-        returned: "રિટર્ન",
-        available: "ઉપલબ્ધ",
-        sold: "વેચાયેલ",
-        savePurchase: "ખરીદી સાચવો અને સ્ટોક ઉમેરો",
-        completeSale: "બિલ બનાવો અને વેચાણ પૂર્ણ કરો",
-        markPaid: "ભરેલ કરો",
-        processReturn: "IMEI રિટર્ન પૂર્ણ કરો",
-        saveRefund: "રિફંડ સાચવો",
-        saveExpense: "ખર્ચ સાચવો",
-        editInvoice: "બિલ સુધારો",
-        exportExcel: "એક્સેલ (.xls)",
-        backupJson: "બેકઅપ (.json)",
-        restoreJson: "રિસ્ટોર (.json)",
-        syncFirebase: "હમણાં લાઈવ સિંક કરો",
-        pullFirebase: "ક્લાઉડમાંથી ડેટા લાવો",
-        liveConnected: "લાઈવ સિંક ચાલુ",
-        localOnly: "ફક્ત લોકલ",
-        syncingText: "સિંક થાય છે...",
-        offlineBanner: "ઓફલાઈન",
-        onlineBanner: "ઓનલાઈન",
-        printInvoice: "પ્રિન્ટ / PDF",
-        whatsappShare: "વોટ્સએપ",
-        rate: "ભાવ (₹)",
-        qty: "નંગ",
-        installApp: "એપ ઇન્સ્ટોલ કરો",
-        shopLogo: "દુકાનનો લોગો",
-        shopStamp: "સ્ટેમ્પ / સહી",
-        remove: "હટાવો",
-        showOnBill: "બિલ પર બતાવો",
-        updateLogin: "લોગિન નામ અને પાસવર્ડ બદલો",
-        authorizedSign: "સ્ટેમ્પ / સહી",
-        customerSign: "ગ્રાહકની સહી"
+        appName: "SS Mobile", subTitle: "મોબાઈલ શોપ મેનેજર", loginTitle: "શોપ લોગિન",
+        username: "લોગિન નામ", password: "પાસવર્ડ", loginBtn: "લોગિન કરો", logout: "લોગઆઉટ",
+        dashboard: "ડેશબોર્ડ", purchases: "ખરીદી (Purchase)", inventory: "સ્ટોક (Inventory)",
+        pos: "બિલિંગ (POS)", invoices: "બિલ (વેચાણ અને ખરીદી)",
+        salesInvoices: "વેચાણ બિલ (Sell)", purchaseInvoices: "ખરીદી બિલ (Purchase)",
+        returns: "રિટર્ન અને IMEI", udhar: "ઉધાર અને રિફંડ", accessories: "એસેસરીઝ",
+        expenses: "દુકાનનો ખર્ચ", ledgers: "ગ્રાહક અને સપ્લાયર",
+        reports: "નફો-ખોટ અને એક્સેલ", settings: "સેટિંગ્સ અને લાઈવ સિંક",
+        todaySales: "આજનું વેચાણ", todayPurchases: "આજની ખરીદી",
+        monthlySales: "માસિક વેચાણ", grossProfit: "કુલ નફો",
+        netProfit: "ચોખ્ખો નફો / ખોટ", stockQty: "ઉપલબ્ધ સ્ટોક",
+        stockValue: "સ્ટોક રોકાણ", customerUdhar: "ગ્રાહક ઉધાર",
+        supplierUdhar: "ચૂકવવાના ઉધાર", totalExpenses: "કુલ ખર્ચ", totalRefunds: "કુલ રિફંડ",
+        all: "બધા", newItem: "નવો (New)", usedItem: "જૂનો (Used)", cash: "રોકડ (Cash)", online: "ઓનલાઈન (Online)",
+        udhar: "ઉધાર (Udhar)", paid: "ભરેલ (Paid)", returned: "રિટર્ન", available: "ઉપલબ્ધ", sold: "વેચાયેલ",
+        savePurchase: "ખરીદી સાચવો અને સ્ટોક ઉમેરો", completeSale: "બિલ બનાવો અને વેચાણ પૂર્ણ કરો",
+        markPaid: "ભરેલ કરો", processReturn: "IMEI રિટર્ન પૂર્ણ કરો", saveRefund: "રિફંડ સાચવો",
+        saveExpense: "ખર્ચ સાચવો", editInvoice: "બિલ સુધારો", exportExcel: "એક્સેલ (.xls)",
+        backupJson: "બેકઅપ (.json)", restoreJson: "રિસ્ટોર (.json)",
+        syncFirebase: "હમણાં લાઈવ સિંક કરો", pullFirebase: "ક્લાઉડમાંથી ડેટા લાવો",
+        liveConnected: "લાઈવ સિંક ચાલુ", localOnly: "ફક્ત લોકલ", syncingText: "સિંક થાય છે...",
+        offlineBanner: "ઓફલાઈન", onlineBanner: "ઓનલાઈન", printInvoice: "પ્રિન્ટ / PDF",
+        whatsappShare: "વોટ્સએપ", rate: "ભાવ (₹)", qty: "નંગ", installApp: "એપ ઇન્સ્ટોલ કરો",
+        shopLogo: "દુકાનનો લોગો", shopStamp: "સ્ટેમ્પ / સહી", remove: "હટાવો",
+        showOnBill: "બિલ પર બતાવો", updateLogin: "લોગિન નામ અને પાસવર્ડ બદલો",
+        authorizedSign: "સ્ટેમ્પ / સહી", customerSign: "ગ્રાહકની સહી"
       }
     };
 
-    const STORAGE_KEY = "ss_mobile_manager_live_v3";
+    const STORAGE_KEY = "ss_mobile_manager_complete_live_v4";
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
     const uid = (prefix) => prefix + "-" + Date.now().toString().slice(-6) + "-" + Math.floor(10 + Math.random() * 89);
@@ -390,29 +265,13 @@
       version: 1,
       auth: { loggedIn: false, username: "admin", passwordHash: btoa("ssmobile123") },
       settings: {
-        shopName: "SS Mobile",
-        phone: "",
-        address: "",
-        gstin: "",
-        gstRate: 0,
-        language: "en",
-        darkMode: false,
-        invoiceFormat: "A4",
-        warrantyNew: "12 Months Brand Warranty",
-        warrantyUsed: "15 Days Shop Testing Warranty",
-        shopLogo: "",
-        showLogoOnBill: true,
-        shopStamp: "",
-        showStampOnBill: true,
-        firebaseUrl: "",
-        firebaseSecret: ""
+        shopName: "SS Mobile", phone: "", address: "", gstin: "", gstRate: 0,
+        language: "en", darkMode: false, invoiceFormat: "A4",
+        warrantyNew: "12 Months Brand Warranty", warrantyUsed: "15 Days Shop Testing Warranty",
+        shopLogo: "", showLogoOnBill: true, shopStamp: "", showStampOnBill: true,
+        firebaseUrl: DEFAULT_FIREBASE_URL, firebaseSecret: ""
       },
-      purchases: [],
-      inventory: [],
-      sales: [],
-      returns: [],
-      refunds: [],
-      expenses: [],
+      purchases: [], inventory: [], sales: [], returns: [], refunds: [], expenses: [],
       accessories: [
         { id: "ACC-101", name: "Tempered Glass", category: "Glass", costPrice: 35, sellPrice: 120, stock: 25 },
         { id: "ACC-102", name: "25W Fast Charger", category: "Charger", costPrice: 240, sellPrice: 499, stock: 12 },
@@ -439,13 +298,11 @@
       const blob = new Blob([tableHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `${filename}_${todayStr()}.xls`;
-      a.click();
+      a.href = url; a.download = `${filename}_${todayStr()}.xls`; a.click();
       URL.revokeObjectURL(url);
     }
 
-    function readFileAsDataUrl(file, maxDim = 420) {
+    function readFileAsDataUrl(file, maxDim = 260) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -455,8 +312,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/png"));
           };
           img.src = e.target.result;
@@ -465,17 +321,124 @@
       });
     }
 
+    function ImeiScannerModal({ onClose, onDetected }) {
+      const videoRef = useRef(null);
+      const [statusMsg, setStatusMsg] = useState("Checking camera...");
+      const [manualCode, setManualCode] = useState("");
+
+      useEffect(() => {
+        let stream = null;
+        let rafId = null;
+        let active = true;
+        const detector = typeof window.BarcodeDetector === "function"
+          ? new window.BarcodeDetector({ formats: ["code_128", "code_39", "ean_13", "qr_code", "data_matrix"] })
+          : null;
+
+        async function initCam() {
+          try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              setStatusMsg("Camera unavailable. Upload photo or enter IMEI below.");
+              return;
+            }
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
+            if (!active || !videoRef.current) return;
+            videoRef.current.srcObject = stream;
+            await videoRef.current.play();
+            setStatusMsg(detector ? "Point camera at IMEI barcode..." : "Use Upload Photo or Manual box below.");
+
+            const loop = async () => {
+              if (!active) return;
+              if (detector && videoRef.current && videoRef.current.readyState === 4) {
+                try {
+                  const codes = await detector.detect(videoRef.current);
+                  if (codes && codes.length > 0 && codes[0].rawValue) {
+                    onDetected(String(codes[0].rawValue).trim());
+                    onClose();
+                    return;
+                  }
+                } catch (e) {}
+              }
+              rafId = requestAnimationFrame(loop);
+            };
+            rafId = requestAnimationFrame(loop);
+          } catch (e) {
+            setStatusMsg("Camera not allowed/available. Use Upload Photo or Manual box.");
+          }
+        }
+
+        initCam();
+        return () => {
+          active = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          if (stream) stream.getTracks().forEach(tr => tr.stop());
+        };
+      }, []);
+
+      const handlePhoto = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const detector = typeof window.BarcodeDetector === "function" ? new window.BarcodeDetector() : null;
+        const img = new Image();
+        img.onload = async () => {
+          if (detector) {
+            try {
+              const codes = await detector.detect(img);
+              if (codes?.[0]?.rawValue) {
+                onDetected(String(codes[0].rawValue).trim());
+                onClose();
+                return;
+              }
+            } catch (err) {}
+          }
+          setStatusMsg("Could not read barcode from image. Type IMEI below.");
+        };
+        img.src = URL.createObjectURL(file);
+      };
+
+      return (
+        <div className="modal-backdrop" onClick={onClose}>
+          <div className="modal-card" style={{ maxWidth: 480 }} onClick={e => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+              <h3>IMEI Scanner</h3>
+              <button className="btn btn-sm btn-danger" onClick={onClose}>×</button>
+            </div>
+            <video ref={videoRef} playsInline muted style={{ width: "100%", height: 220, objectFit: "cover", borderRadius: 10, background: "#000" }} />
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>{statusMsg}</div>
+            <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+              <label className="btn btn-sm">
+                📷 Upload Photo
+                <input type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={handlePhoto} />
+              </label>
+              <input
+                placeholder="Type or scan IMEI..."
+                value={manualCode}
+                onChange={e => setManualCode(e.target.value)}
+                style={{ flex: 1, minWidth: 150, padding: "7px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)" }}
+              />
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => { if (manualCode.trim()) { onDetected(manualCode.trim()); onClose(); } }}
+              >
+                Use
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     function App() {
       const [state, setState] = useState(() => {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("ss_mobile_manager_full_v2");
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("ss_mobile_manager_live_v3");
           if (saved) {
             const parsed = JSON.parse(saved);
             return {
               ...INITIAL_STATE,
               ...parsed,
               auth: { ...INITIAL_STATE.auth, ...(parsed.auth || {}) },
-              settings: { ...INITIAL_STATE.settings, ...(parsed.settings || {}) }
+              settings: { ...INITIAL_STATE.settings, ...(parsed.settings || {}), firebaseUrl: (parsed.settings && parsed.settings.firebaseUrl) || DEFAULT_FIREBASE_URL }
             };
           }
         } catch (e) {}
@@ -488,6 +451,7 @@
       const [syncStatus, setSyncStatus] = useState("idle");
       const [toast, setToast] = useState("");
       const [deferredPrompt, setDeferredPrompt] = useState(null);
+      const [scannerTarget, setScannerTarget] = useState(null);
 
       const stateRef = useRef(state);
       stateRef.current = state;
@@ -549,16 +513,10 @@
       const lang = state.settings.language === "gu" ? "gu" : "en";
       const t = (key) => I18N[lang][key] || I18N.en[key] || key;
 
-      const notify = (msg) => {
-        setToast(msg);
-        setTimeout(() => setToast(""), 2800);
-      };
+      const notify = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2700); };
 
       const mutateBusinessData = (updater) => {
-        setState(prev => {
-          const next = updater(prev);
-          return { ...next, version: Date.now(), dirty: true };
-        });
+        setState(prev => ({ ...updater(prev), version: Date.now(), dirty: true }));
       };
 
       useEffect(() => {
@@ -585,34 +543,33 @@
 
       const pushToFirebase = async (silent = false) => {
         const cur = stateRef.current;
-        const url = (cur.settings.firebaseUrl || "").trim().replace(/\/+$/, "");
+        const url = (cur.settings.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "");
         if (!url || !navigator.onLine) return false;
         setSyncStatus("syncing");
         try {
-          const authQuery = cur.settings.firebaseSecret
-            ? `?auth=${encodeURIComponent(cur.settings.firebaseSecret)}` : "";
-          const payload = {
-            version: cur.version || Date.now(),
-            authMeta: { username: cur.auth.username, passwordHash: cur.auth.passwordHash },
-            settings: cur.settings,
-            purchases: cur.purchases,
-            inventory: cur.inventory,
-            sales: cur.sales,
-            returns: cur.returns,
-            refunds: cur.refunds,
-            expenses: cur.expenses,
-            accessories: cur.accessories,
-            updatedAt: new Date().toISOString()
-          };
+          const authQuery = cur.settings.firebaseSecret ? `?auth=${encodeURIComponent(cur.settings.firebaseSecret)}` : "";
+          const cloudSettings = { ...cur.settings, shopLogo: "", shopStamp: "" };
           const res = await fetch(`${url}/ss_mobile_manager.json${authQuery}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({
+              version: cur.version || Date.now(),
+              authMeta: { username: cur.auth.username, passwordHash: cur.auth.passwordHash },
+              settings: cloudSettings,
+              purchases: cur.purchases,
+              inventory: cur.inventory,
+              sales: cur.sales,
+              returns: cur.returns,
+              refunds: cur.refunds,
+              expenses: cur.expenses,
+              accessories: cur.accessories,
+              updatedAt: new Date().toISOString()
+            })
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
           setState(prev => ({ ...prev, dirty: false }));
           setSyncStatus("live");
-          if (!silent) notify(lang === "gu" ? "લાઈવ ડેટા સિંક થયો" : "Live data synced to cloud");
+          if (!silent) notify(lang === "gu" ? "લાઈવ ડેટા સિંક થયો" : "Live data synced");
           return true;
         } catch (err) {
           setSyncStatus("error");
@@ -623,13 +580,12 @@
 
       const pullFromFirebase = async (force = false) => {
         const cur = stateRef.current;
-        const url = (cur.settings.firebaseUrl || "").trim().replace(/\/+$/, "");
+        const url = (cur.settings.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "");
         if (!url || !navigator.onLine || isPullingRef.current) return;
         if (cur.dirty && !force) return;
         isPullingRef.current = true;
         try {
-          const authQuery = cur.settings.firebaseSecret
-            ? `?auth=${encodeURIComponent(cur.settings.firebaseSecret)}` : "";
+          const authQuery = cur.settings.firebaseSecret ? `?auth=${encodeURIComponent(cur.settings.firebaseSecret)}` : "";
           const res = await fetch(`${url}/ss_mobile_manager.json${authQuery}`);
           if (!res.ok) throw new Error("HTTP " + res.status);
           const remote = await res.json();
@@ -639,7 +595,14 @@
               version: remote.version || Date.now(),
               dirty: false,
               auth: remote.authMeta ? { ...prev.auth, ...remote.authMeta } : prev.auth,
-              settings: remote.settings ? { ...prev.settings, ...remote.settings, language: prev.settings.language, darkMode: prev.settings.darkMode } : prev.settings,
+              settings: remote.settings ? {
+                ...prev.settings,
+                ...remote.settings,
+                shopLogo: prev.settings.shopLogo || remote.settings.shopLogo || "",
+                shopStamp: prev.settings.shopStamp || remote.settings.shopStamp || "",
+                language: prev.settings.language,
+                darkMode: prev.settings.darkMode
+              } : prev.settings,
               purchases: Array.isArray(remote.purchases) ? remote.purchases : prev.purchases,
               inventory: Array.isArray(remote.inventory) ? remote.inventory : prev.inventory,
               sales: Array.isArray(remote.sales) ? remote.sales : prev.sales,
@@ -653,29 +616,25 @@
           setSyncStatus("live");
         } catch (e) {
           setSyncStatus("error");
+          if (force) notify("Load failed: " + e.message);
         } finally {
           isPullingRef.current = false;
         }
       };
 
-      // Automatic background push when local changes happen
       useEffect(() => {
         if (!state.settings.firebaseUrl || !state.dirty || !isOnline) return;
         const timer = setTimeout(() => { pushToFirebase(true); }, 900);
         return () => clearTimeout(timer);
       }, [state.version, state.dirty, state.settings.firebaseUrl, isOnline]);
 
-      // Automatic live polling every 4 seconds so shop & mobile stay synced
       useEffect(() => {
         if (!state.settings.firebaseUrl || !isOnline) return;
         pullFromFirebase(false);
         const interval = setInterval(() => {
-          if (stateRef.current.dirty) {
-            pushToFirebase(true);
-          } else {
-            pullFromFirebase(false);
-          }
-        }, 4000);
+          if (stateRef.current.dirty) pushToFirebase(true);
+          else pullFromFirebase(false);
+        }, 4500);
         return () => clearInterval(interval);
       }, [state.settings.firebaseUrl, isOnline]);
 
@@ -685,9 +644,7 @@
           await deferredPrompt.userChoice;
           setDeferredPrompt(null);
         } else {
-          notify(lang === "gu"
-            ? "Chrome મેનુ (⋮) ખોલી 'Add to Home screen / Install App' પર ક્લિક કરો"
-            : "Open browser menu (⋮) and tap 'Add to Home screen / Install App'");
+          notify(lang === "gu" ? "Chrome મેનુ (⋮) થી 'Add to Home screen' કરો" : "Use Chrome menu (⋮) -> Add to Home screen");
         }
       };
 
@@ -696,7 +653,6 @@
         if (loginUser.trim() === state.auth.username && btoa(loginPass) === state.auth.passwordHash) {
           setState(prev => ({ ...prev, auth: { ...prev.auth, loggedIn: true } }));
           setLoginPass("");
-          notify(lang === "gu" ? "લોગિન સફળ" : "Logged in successfully");
         } else {
           notify(lang === "gu" ? "ખોટું લોગિન નામ અથવા પાસવર્ડ" : "Invalid login name or password");
         }
@@ -705,32 +661,21 @@
       const handleUpdateCredentials = (e) => {
         e.preventDefault();
         const nextUser = editUsername.trim();
-        if (!nextUser) {
-          notify(lang === "gu" ? "લોગિન નામ ખાલી ન હોઈ શકે" : "Login name cannot be empty");
-          return;
-        }
+        if (!nextUser) return;
         mutateBusinessData(prev => ({
           ...prev,
-          auth: {
-            ...prev.auth,
-            username: nextUser,
-            passwordHash: newPass.trim() ? btoa(newPass.trim()) : prev.auth.passwordHash
-          }
+          auth: { ...prev.auth, username: nextUser, passwordHash: newPass.trim() ? btoa(newPass.trim()) : prev.auth.passwordHash }
         }));
-        setLoginUser(nextUser);
-        setNewPass("");
-        notify(lang === "gu" ? "લોગિન નામ અને પાસવર્ડ અપડેટ થયા" : "Login name & password updated");
+        setLoginUser(nextUser); setNewPass("");
+        notify(lang === "gu" ? "લોગિન અપડેટ થયું" : "Login updated");
       };
 
       const handlePurchaseSubmit = (e) => {
         e.preventDefault();
         const imeiClean = pForm.imei1.trim();
-        if (!pForm.brand.trim() || !pForm.model.trim() || !imeiClean) {
-          notify(lang === "gu" ? "બ્રાન્ડ, મોડલ અને IMEI જરૂરી છે" : "Brand, Model and IMEI required");
-          return;
-        }
+        if (!pForm.brand.trim() || !pForm.model.trim() || !imeiClean) return;
         if (state.inventory.some(item => item.imei1 === imeiClean)) {
-          notify(lang === "gu" ? "આ IMEI પહેલેથી સ્ટોકમાં છે" : "Duplicate IMEI already exists");
+          notify(lang === "gu" ? "આ IMEI પહેલેથી સ્ટોકમાં છે" : "Duplicate IMEI");
           return;
         }
         const pCost = Number(pForm.purchasePrice || 0);
@@ -749,7 +694,6 @@
           purchasePrice: pCost, repairCost: rCost, otherCost: oCost, totalCost,
           paidAmount: paid, dueAmount: due, paymentMode: pForm.paymentMode, status: due > 0 ? "Udhar" : "Paid"
         };
-
         const newStockItem = {
           id: uid("STK"), purchaseId, date: newPurchase.date, brand: newPurchase.brand, model: newPurchase.model,
           imei1: newPurchase.imei1, condition: newPurchase.condition, color: newPurchase.color, ramStorage: newPurchase.ramStorage,
@@ -765,15 +709,14 @@
           otherCost: "0", paidAmount: "", paymentMode: "Cash"
         });
         setActivePurchaseInvId(purchaseId);
-        notify(lang === "gu" ? "ખરીદી અને સ્ટોક સાચવાયા" : "Purchase saved & stock added");
+        notify(lang === "gu" ? "ખરીદી સાચવાઈ" : "Purchase saved");
       };
 
       const markPurchasePaid = (purId) => {
         mutateBusinessData(prev => ({
-          ...prev,
-          purchases: prev.purchases.map(p => p.id === purId ? { ...p, paidAmount: p.totalCost, dueAmount: 0, status: "Paid" } : p)
+          ...prev, purchases: prev.purchases.map(p => p.id === purId ? { ...p, paidAmount: p.totalCost, dueAmount: 0, status: "Paid" } : p)
         }));
-        notify(lang === "gu" ? "ચૂકવવાના ઉધાર ભરેલ થયા" : "Payable udhar marked paid");
+        notify(lang === "gu" ? "ઉધાર ભરેલ થયું" : "Marked paid");
       };
 
       const availableMobiles = useMemo(() => {
@@ -803,18 +746,13 @@
         const qty = Math.max(1, Number(accQty || 1));
         if (!acc) return;
         const customRate = accRateInput !== "" ? Math.max(0, Number(accRateInput)) : Number(acc.sellPrice || 0);
-        if (acc.stock < qty) {
-          notify(lang === "gu" ? "પૂરતો સ્ટોક નથી" : "Insufficient stock");
-          return;
-        }
+        if (acc.stock < qty) { notify(lang === "gu" ? "પૂરતો સ્ટોક નથી" : "Insufficient stock"); return; }
         setCartAccessories(prev => {
           const ex = prev.find(x => x.id === acc.id);
           if (ex) return prev.map(x => x.id === acc.id ? { ...x, qty: Math.min(acc.stock, x.qty + qty), sellPrice: customRate } : x);
           return [...prev, { ...acc, sellPrice: customRate, qty, maxStock: acc.stock }];
         });
-        setSelectedAccId("");
-        setAccRateInput("");
-        setAccQty(1);
+        setSelectedAccId(""); setAccRateInput(""); setAccQty(1);
       };
 
       const subTotal = useMemo(() => {
@@ -832,10 +770,7 @@
 
       const handleCompleteSale = (e) => {
         e.preventDefault();
-        if (!cartMobiles.length && !cartAccessories.length) {
-          notify(lang === "gu" ? "બિલમાં આઇટમ ઉમેરો" : "Add items to bill");
-          return;
-        }
+        if (!cartMobiles.length && !cartAccessories.length) return;
         const invNo = uid("INV");
         const received = paymentMode === "Udhar" ? 0 : Number(amountReceived !== "" ? amountReceived : grandTotal);
         const due = Math.max(0, grandTotal - received);
@@ -887,10 +822,9 @@
 
       const markSalePaid = (invId) => {
         mutateBusinessData(prev => ({
-          ...prev,
-          sales: prev.sales.map(s => s.id === invId ? { ...s, receivedAmount: s.grandTotal, dueAmount: 0, status: "Paid" } : s)
+          ...prev, sales: prev.sales.map(s => s.id === invId ? { ...s, receivedAmount: s.grandTotal, dueAmount: 0, status: "Paid" } : s)
         }));
-        notify(lang === "gu" ? "ઉધાર ભરેલ થયું" : "Marked as Paid");
+        notify(lang === "gu" ? "ઉધાર ભરેલ થયું" : "Marked paid");
       };
 
       const saveInvoiceEdit = (e) => {
@@ -909,7 +843,6 @@
           } : s)
         }));
         setEditingInvoice(null);
-        notify(lang === "gu" ? "બિલ સુધારો સચવાયો" : "Invoice updated");
       };
 
       const matchedSaleByImei = useMemo(() => {
@@ -926,22 +859,16 @@
         e.preventDefault();
         const imeiClean = retImei.trim();
         if (!imeiClean) return;
-        if (state.returns.some(r => r.imei1 === imeiClean)) {
-          notify(lang === "gu" ? "આ IMEI નું રિટર્ન પહેલેથી છે" : "Duplicate return blocked");
-          return;
-        }
+        if (state.returns.some(r => r.imei1 === imeiClean)) { notify("Duplicate return"); return; }
         const found = matchedSaleByImei;
-        if (!found) {
-          notify(lang === "gu" ? "આ IMEI નું બિલ મળ્યું નથી" : "No sale found for IMEI");
-          return;
-        }
+        if (!found) { notify("No invoice found for IMEI"); return; }
         const originalPrice = Number(found.mobile.salePrice || 0);
         const deduction = Math.max(0, Math.min(originalPrice, Number(retDeduction || 0)));
         const refundDue = Math.max(0, originalPrice - deduction);
         const retRecord = {
           id: uid("RET"), date: todayStr(), imei1: imeiClean, invoiceId: found.sale.id,
           brand: found.mobile.brand, model: found.mobile.model, originalPrice, deduction, refundDue,
-          stockStatus: retStockStatus, reason: retReason.trim() || (lang === "gu" ? "રિટર્ન" : "Return")
+          stockStatus: retStockStatus, reason: retReason.trim() || "Return"
         };
 
         mutateBusinessData(prev => ({
@@ -953,13 +880,13 @@
             return {
               ...s, mobiles: updatedMobiles,
               status: updatedMobiles.every(m => m.returned) ? "Returned" : s.status,
-              correctionNote: [s.correctionNote, `IMEI ${imeiClean} Returned (${retRecord.id}) | Cut: ₹${deduction} | Refund: ₹${refundDue}`].filter(Boolean).join(" • ")
+              correctionNote: [s.correctionNote, `IMEI ${imeiClean} Returned | Cut: ₹${deduction} | Refund: ₹${refundDue}`].filter(Boolean).join(" • ")
             };
           }),
           inventory: prev.inventory.map(item => item.imei1 === imeiClean ? { ...item, status: retStockStatus, condition: "Used" } : item)
         }));
         setRetImei(""); setRetDeduction(0); setRetReason("");
-        notify(lang === "gu" ? "રિટર્ન અને બિલ અપડેટ થયા" : "Return recorded & invoice updated");
+        notify("Return processed");
       };
 
       const handleAddRefund = (e) => {
@@ -969,13 +896,11 @@
           ...prev,
           refunds: [{
             id: uid("REF"), date: refForm.date || todayStr(), invoiceNo: refForm.invoiceNo.trim(),
-            customerName: refForm.customerName.trim() || (lang === "gu" ? "ગ્રાહક" : "Customer"),
-            customerPhone: refForm.customerPhone.trim(), amount: Number(refForm.amount),
-            paymentMode: refForm.paymentMode, reason: refForm.reason.trim()
+            customerName: refForm.customerName.trim() || "Customer", customerPhone: refForm.customerPhone.trim(),
+            amount: Number(refForm.amount), paymentMode: refForm.paymentMode, reason: refForm.reason.trim()
           }, ...prev.refunds]
         }));
         setRefForm({ date: todayStr(), invoiceNo: "", customerName: "", customerPhone: "", amount: "", paymentMode: "Cash", reason: "" });
-        notify(lang === "gu" ? "રિફંડ સચવાયું" : "Refund saved");
       };
 
       const handleAddExpense = (e) => {
@@ -989,7 +914,6 @@
           }, ...prev.expenses]
         }));
         setExpForm({ date: todayStr(), category: "Shop Rent", description: "", amount: "", paymentMode: "Cash" });
-        notify(lang === "gu" ? "ખર્ચ સચવાયો" : "Expense saved");
       };
 
       const handleAddAccessory = (e) => {
@@ -1004,15 +928,19 @@
           }, ...prev.accessories]
         }));
         setAccForm({ name: "", category: "Accessory", costPrice: "", sellPrice: "", stock: "" });
-        notify(lang === "gu" ? "એસેસરી POS લિસ્ટમાં આવી ગઈ" : "Accessory added & shown in POS");
       };
 
       const updateAccessoryItem = (accId, field, value) => {
         const numVal = Math.max(0, Number(value || 0));
         mutateBusinessData(prev => ({
-          ...prev,
-          accessories: prev.accessories.map(a => a.id === accId ? { ...a, [field]: numVal } : a)
+          ...prev, accessories: prev.accessories.map(a => a.id === accId ? { ...a, [field]: numVal } : a)
         }));
+      };
+
+      const onScanned = (code) => {
+        if (scannerTarget === "purchase") setPForm(p => ({ ...p, imei1: code }));
+        if (scannerTarget === "pos") setPosSearch(code);
+        if (scannerTarget === "return") setRetImei(code);
       };
 
       const metrics = useMemo(() => {
@@ -1036,12 +964,9 @@
         };
       }, [state]);
 
-      const renderLogoBadge = () => {
-        if (state.settings.shopLogo) {
-          return <img src={state.settings.shopLogo} alt="Logo" className="brand-logo-img" />;
-        }
-        return <div className="brand-badge">{(state.settings.shopName || "SS").slice(0, 2).toUpperCase()}</div>;
-      };
+      const renderLogoBadge = () => state.settings.shopLogo
+        ? <img src={state.settings.shopLogo} alt="Logo" className="brand-logo-img" />
+        : <div className="brand-badge">{(state.settings.shopName || "SS").slice(0, 2).toUpperCase()}</div>;
 
       const renderBillHeader = (docTitle, docNo, docDate, partyLabel, partyName, partyPhone) => (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, borderBottom: "2px solid #0f172a", paddingBottom: 10 }}>
@@ -1053,11 +978,10 @@
               <h2 style={{ fontSize: 19 }}>{state.settings.shopName || "SS Mobile"}</h2>
               {state.settings.address && <div style={{ fontSize: 12 }}>{state.settings.address}</div>}
               {state.settings.phone && <div style={{ fontSize: 12 }}>{state.settings.phone}</div>}
-              {state.settings.gstin && <div style={{ fontSize: 11.5 }}>GSTIN: {state.settings.gstin}</div>}
             </div>
           </div>
           <div style={{ textAlign: "right", fontSize: 12 }}>
-            <div style={{ fontWeight: 800, textTransform: "uppercase" }}>{docTitle}</div>
+            <div style={{ fontWeight: 800 }}>{docTitle}</div>
             <div><b>{docNo}</b></div>
             <div>{docDate}</div>
             <div>{partyLabel}: <b>{partyName}</b> {partyPhone ? `(${partyPhone})` : ""}</div>
@@ -1111,18 +1035,12 @@
       }
 
       const navItems = [
-        { id: "dashboard", label: t("dashboard") },
-        { id: "purchases", label: t("purchases") },
-        { id: "inventory", label: t("inventory") },
-        { id: "pos", label: t("pos") },
-        { id: "invoices", label: t("invoices") },
-        { id: "returns", label: t("returns") },
-        { id: "udhar", label: t("udhar") },
-        { id: "accessories", label: t("accessories") },
-        { id: "expenses", label: t("expenses") },
-        { id: "ledgers", label: t("ledgers") },
-        { id: "reports", label: t("reports") },
-        { id: "settings", label: t("settings") }
+        { id: "dashboard", label: t("dashboard") }, { id: "purchases", label: t("purchases") },
+        { id: "inventory", label: t("inventory") }, { id: "pos", label: t("pos") },
+        { id: "invoices", label: t("invoices") }, { id: "returns", label: t("returns") },
+        { id: "udhar", label: t("udhar") }, { id: "accessories", label: t("accessories") },
+        { id: "expenses", label: t("expenses") }, { id: "ledgers", label: t("ledgers") },
+        { id: "reports", label: t("reports") }, { id: "settings", label: t("settings") }
       ];
 
       const activeSaleInvoice = state.sales.find(s => s.id === activeSaleInvId) || null;
@@ -1131,7 +1049,6 @@
       return (
         <div className="app-shell">
           <div className={`sidebar-backdrop no-print ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(false)}></div>
-
           <aside className={`sidebar no-print ${menuOpen ? "open" : ""}`}>
             <div className="brand">
               {renderLogoBadge()}
@@ -1141,17 +1058,11 @@
               </div>
             </div>
             {navItems.map(item => (
-              <button key={item.id} className={`nav-btn ${tab === item.id ? "active" : ""}`} onClick={() => { setTab(item.id); setMenuOpen(false); }}>
-                <span>{item.label}</span>
-              </button>
+              <button key={item.id} className={`nav-btn ${tab === item.id ? "active" : ""}`} onClick={() => { setTab(item.id); setMenuOpen(false); }}>{item.label}</button>
             ))}
             <div style={{ marginTop: "auto", paddingTop: 12, borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 6 }}>
-              <button className="btn btn-sm btn-primary" style={{ width: "100%" }} onClick={handleInstallApp}>
-                📲 {t("installApp")}
-              </button>
-              <button className="btn btn-sm" style={{ width: "100%" }} onClick={() => setState(prev => ({ ...prev, auth: { ...prev.auth, loggedIn: false } }))}>
-                {t("logout")}
-              </button>
+              <button className="btn btn-sm btn-primary" style={{ width: "100%" }} onClick={handleInstallApp}>📲 {t("installApp")}</button>
+              <button className="btn btn-sm" style={{ width: "100%" }} onClick={() => setState(prev => ({ ...prev, auth: { ...prev.auth, loggedIn: false } }))}>{t("logout")}</button>
             </div>
           </aside>
 
@@ -1162,9 +1073,7 @@
                 {renderLogoBadge()}
                 <strong>{navItems.find(n => n.id === tab)?.label}</strong>
                 <span className="badge" style={{ background: state.settings.firebaseUrl ? "#dcfce7" : "#fef3c7", color: state.settings.firebaseUrl ? "#166534" : "#92400e" }}>
-                  {state.settings.firebaseUrl
-                    ? (syncStatus === "syncing" ? t("syncingText") : t("liveConnected"))
-                    : t("localOnly")}
+                  {state.settings.firebaseUrl ? (syncStatus === "syncing" ? t("syncingText") : t("liveConnected")) : t("localOnly")}
                 </span>
               </div>
               <div className="topbar-right">
@@ -1185,10 +1094,7 @@
                   <div className="card kpi-card" onClick={() => setTab("invoices")}><div className="kpi-label">{t("todaySales")}</div><div className="kpi-val">{fmtINR(metrics.todaySales)}</div></div>
                   <div className="card kpi-card" onClick={() => setTab("purchases")}><div className="kpi-label">{t("todayPurchases")}</div><div className="kpi-val">{fmtINR(metrics.todayPurchases)}</div></div>
                   <div className="card kpi-card" onClick={() => setTab("reports")}><div className="kpi-label">{t("monthlySales")}</div><div className="kpi-val">{fmtINR(metrics.monthlySales)}</div></div>
-                  <div className="card kpi-card" onClick={() => setTab("reports")}>
-                    <div className="kpi-label">{t("netProfit")}</div>
-                    <div className="kpi-val" style={{ color: metrics.netProfit >= 0 ? "var(--success)" : "var(--danger)" }}>{fmtINR(metrics.netProfit)}</div>
-                  </div>
+                  <div className="card kpi-card" onClick={() => setTab("reports")}><div className="kpi-label">{t("netProfit")}</div><div className="kpi-val" style={{ color: metrics.netProfit >= 0 ? "var(--success)" : "var(--danger)" }}>{fmtINR(metrics.netProfit)}</div></div>
                   <div className="card kpi-card" onClick={() => setTab("inventory")}><div className="kpi-label">{t("stockQty")}</div><div className="kpi-val">{metrics.stockQty}</div></div>
                   <div className="card kpi-card" onClick={() => setTab("inventory")}><div className="kpi-label">{t("stockValue")}</div><div className="kpi-val">{fmtINR(metrics.stockInvestment)}</div></div>
                   <div className="card kpi-card" onClick={() => setTab("udhar")}><div className="kpi-label">{t("customerUdhar")}</div><div className="kpi-val" style={{ color: "var(--success)" }}>{fmtINR(metrics.customerUdhar)}</div></div>
@@ -1212,42 +1118,39 @@
                       </div>
                       <div className="field"><label>{lang === "gu" ? "બ્રાન્ડ" : "Brand"} *</label><input value={pForm.brand} onChange={e => setPForm({ ...pForm, brand: e.target.value })} required /></div>
                       <div className="field"><label>{lang === "gu" ? "મોડલ" : "Model"} *</label><input value={pForm.model} onChange={e => setPForm({ ...pForm, model: e.target.value })} required /></div>
-                      <div className="field"><label>IMEI 1 *</label><input value={pForm.imei1} onChange={e => setPForm({ ...pForm, imei1: e.target.value })} required /></div>
-                      <div className="field"><label>{lang === "gu" ? "વિક્રેતાનું નામ" : "Seller Name"}</label><input value={pForm.sellerName} onChange={e => setPForm({ ...pForm, sellerName: e.target.value })} /></div>
-                      <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Seller Phone"}</label><input value={pForm.sellerPhone} onChange={e => setPForm({ ...pForm, sellerPhone: e.target.value })} /></div>
-                      <div className="field"><label>{lang === "gu" ? "ખરીદી કિંમત" : "Purchase Price"} *</label><input type="number" value={pForm.purchasePrice} onChange={e => setPForm({ ...pForm, purchasePrice: e.target.value })} required /></div>
-                      <div className="field"><label>{lang === "gu" ? "રિપેરિંગ ખર્ચ" : "Repair Cost"}</label><input type="number" value={pForm.repairCost} onChange={e => setPForm({ ...pForm, repairCost: e.target.value })} /></div>
                       <div className="field">
-                        <label>{lang === "gu" ? "ચુકવણી પ્રકાર" : "Payment Mode"}</label>
+                        <label>IMEI 1 *</label>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <input value={pForm.imei1} onChange={e => setPForm({ ...pForm, imei1: e.target.value })} required style={{ flex: 1 }} />
+                          <button type="button" className="btn btn-sm" onClick={() => setScannerTarget("purchase")}>📷</button>
+                        </div>
+                      </div>
+                      <div className="field"><label>{lang === "gu" ? "વિક્રેતા" : "Seller"}</label><input value={pForm.sellerName} onChange={e => setPForm({ ...pForm, sellerName: e.target.value })} /></div>
+                      <div className="field"><label>{lang === "gu" ? "ફોન" : "Phone"}</label><input value={pForm.sellerPhone} onChange={e => setPForm({ ...pForm, sellerPhone: e.target.value })} /></div>
+                      <div className="field"><label>{lang === "gu" ? "ખરીદી કિંમત" : "Purchase Price"} *</label><input type="number" value={pForm.purchasePrice} onChange={e => setPForm({ ...pForm, purchasePrice: e.target.value })} required /></div>
+                      <div className="field"><label>{lang === "gu" ? "રિપેર ખર્ચ" : "Repair Cost"}</label><input type="number" value={pForm.repairCost} onChange={e => setPForm({ ...pForm, repairCost: e.target.value })} /></div>
+                      <div className="field">
+                        <label>{lang === "gu" ? "ચુકવણી" : "Payment"}</label>
                         <select value={pForm.paymentMode} onChange={e => setPForm({ ...pForm, paymentMode: e.target.value })}>
                           <option value="Cash">{t("cash")}</option>
                           <option value="Online">{t("online")}</option>
                           <option value="Udhar">{t("udhar")}</option>
                         </select>
                       </div>
-                      <div className="field"><label>{lang === "gu" ? "ચુકવેલ રકમ" : "Paid Amount"}</label><input type="number" value={pForm.paidAmount} onChange={e => setPForm({ ...pForm, paidAmount: e.target.value })} /></div>
+                      <div className="field"><label>{lang === "gu" ? "ચુકવેલ" : "Paid"}</label><input type="number" value={pForm.paidAmount} onChange={e => setPForm({ ...pForm, paidAmount: e.target.value })} /></div>
                     </div>
                     <div style={{ marginTop: 14 }}><button className="btn btn-primary" type="submit">{t("savePurchase")}</button></div>
                   </form>
 
                   <div className="card">
-                    <h3 style={{ marginBottom: 10 }}>{lang === "gu" ? "તાજેતરની ખરીદી" : "Recent Purchases"}</h3>
+                    <h3 style={{ marginBottom: 10 }}>{t("purchases")}</h3>
                     <div className="table-wrap">
                       <table>
-                        <thead>
-                          <tr>
-                            <th>IMEI</th>
-                            <th>{lang === "gu" ? "મોબાઈલ" : "Device"}</th>
-                            <th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th>
-                            <th>{lang === "gu" ? "કુલ ખર્ચ" : "Cost"}</th>
-                            <th>{lang === "gu" ? "બિલ" : "Invoice"}</th>
-                          </tr>
-                        </thead>
+                        <thead><tr><th>IMEI</th><th>{lang === "gu" ? "મોબાઈલ" : "Device"}</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "કુલ" : "Total"}</th><th>{lang === "gu" ? "બિલ" : "Bill"}</th></tr></thead>
                         <tbody>
                           {state.purchases.map(p => (
                             <tr key={p.id}>
-                              <td>{p.imei1}</td>
-                              <td>{p.brand} {p.model}</td>
+                              <td>{p.imei1}</td><td>{p.brand} {p.model}</td>
                               <td><span className={`badge ${p.condition === "New" ? "badge-new" : "badge-used"}`}>{p.condition === "New" ? t("newItem") : t("usedItem")}</span></td>
                               <td>{fmtINR(p.totalCost)}</td>
                               <td><button className="btn btn-sm btn-primary" onClick={() => setActivePurchaseInvId(p.id)}>PDF</button></td>
@@ -1265,47 +1168,30 @@
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "space-between", marginBottom: 12 }}>
                     <div className="seg-group">
                       {["All", "New", "Used"].map(c => (
-                        <button key={c} className={`seg-btn ${invCondition === c ? "active" : ""}`} onClick={() => setInvCondition(c)}>
-                          {c === "All" ? t("all") : c === "New" ? t("newItem") : t("usedItem")}
-                        </button>
+                        <button key={c} className={`seg-btn ${invCondition === c ? "active" : ""}`} onClick={() => setInvCondition(c)}>{c === "All" ? t("all") : c === "New" ? t("newItem") : t("usedItem")}</button>
                       ))}
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <input placeholder="IMEI / Model..." value={invSearch} onChange={e => setInvSearch(e.target.value)} style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)" }} />
                       <select value={invStatus} onChange={e => setInvStatus(e.target.value)} style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)" }}>
-                        <option value="All">{t("all")}</option>
-                        <option value="Available">{t("available")}</option>
-                        <option value="Sold">{t("sold")}</option>
-                        <option value="Returned">{t("returned")}</option>
+                        <option value="All">{t("all")}</option><option value="Available">{t("available")}</option><option value="Sold">{t("sold")}</option><option value="Returned">{t("returned")}</option>
                       </select>
                     </div>
                   </div>
                   <div className="table-wrap">
                     <table>
-                      <thead>
-                        <tr>
-                          <th>IMEI</th>
-                          <th>{lang === "gu" ? "મોડલ" : "Model"}</th>
-                          <th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th>
-                          <th>{lang === "gu" ? "પડતર" : "Cost"}</th>
-                          <th>{lang === "gu" ? "વેચાણ ભાવ" : "Sell Price"}</th>
-                          <th>{lang === "gu" ? "સ્થિતિ" : "Status"}</th>
-                        </tr>
-                      </thead>
+                      <thead><tr><th>IMEI</th><th>{lang === "gu" ? "મોડલ" : "Model"}</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "પડતર" : "Cost"}</th><th>{lang === "gu" ? "વેચાણ" : "Sell"}</th><th>{lang === "gu" ? "સ્થિતિ" : "Status"}</th></tr></thead>
                       <tbody>
                         {state.inventory.filter(item => {
                           if (invCondition !== "All" && item.condition !== invCondition) return false;
                           if (invStatus !== "All" && item.status !== invStatus) return false;
                           const q = invSearch.trim().toLowerCase();
-                          if (!q) return true;
-                          return item.imei1.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q) || item.model.toLowerCase().includes(q);
+                          return !q || item.imei1.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q) || item.model.toLowerCase().includes(q);
                         }).map(item => (
                           <tr key={item.id}>
-                            <td>{item.imei1}</td>
-                            <td>{item.brand} {item.model}</td>
+                            <td>{item.imei1}</td><td>{item.brand} {item.model}</td>
                             <td><span className={`badge ${item.condition === "New" ? "badge-new" : "badge-used"}`}>{item.condition === "New" ? t("newItem") : t("usedItem")}</span></td>
-                            <td>{fmtINR(item.landedCost)}</td>
-                            <td>{fmtINR(item.sellingPrice)}</td>
+                            <td>{fmtINR(item.landedCost)}</td><td>{fmtINR(item.sellingPrice)}</td>
                             <td><span className={`badge ${item.status === "Available" ? "badge-new" : item.status === "Sold" ? "badge-udhar" : "badge-ret"}`}>{item.status === "Available" ? t("available") : item.status === "Sold" ? t("sold") : t("returned")}</span></td>
                           </tr>
                         ))}
@@ -1322,21 +1208,21 @@
                       <h3>{lang === "gu" ? "મોબાઈલ પસંદ કરો" : "Select Mobile"}</h3>
                       <div className="seg-group">
                         {["All", "New", "Used"].map(c => (
-                          <button key={c} type="button" className={`seg-btn ${posCondition === c ? "active" : ""}`} onClick={() => setPosCondition(c)}>
-                            {c === "All" ? t("all") : c === "New" ? t("newItem") : t("usedItem")}
-                          </button>
+                          <button key={c} type="button" className={`seg-btn ${posCondition === c ? "active" : ""}`} onClick={() => setPosCondition(c)}>{c === "All" ? t("all") : c === "New" ? t("newItem") : t("usedItem")}</button>
                         ))}
                       </div>
                     </div>
-                    <input placeholder="IMEI / Model..." value={posSearch} onChange={e => setPosSearch(e.target.value)} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)", marginBottom: 10 }} />
+                    <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+                      <input placeholder="IMEI / Model..." value={posSearch} onChange={e => setPosSearch(e.target.value)} style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)" }} />
+                      <button type="button" className="btn btn-sm" onClick={() => setScannerTarget("pos")}>📷</button>
+                    </div>
                     <div className="table-wrap" style={{ maxHeight: 220, overflowY: "auto" }}>
                       <table>
                         <thead><tr><th>{lang === "gu" ? "મોડલ" : "Model"}</th><th>IMEI</th><th>{lang === "gu" ? "પ્રકાર" : "Type"}</th><th>{lang === "gu" ? "કિંમત" : "Price"}</th><th></th></tr></thead>
                         <tbody>
                           {availableMobiles.map(m => (
                             <tr key={m.id}>
-                              <td>{m.brand} {m.model}</td>
-                              <td>{m.imei1}</td>
+                              <td>{m.brand} {m.model}</td><td>{m.imei1}</td>
                               <td><span className={`badge ${m.condition === "New" ? "badge-new" : "badge-used"}`}>{m.condition === "New" ? t("newItem") : t("usedItem")}</span></td>
                               <td>{fmtINR(m.sellingPrice)}</td>
                               <td><button type="button" className="btn btn-sm btn-primary" onClick={() => addMobileToCart(m)}>+</button></td>
@@ -1353,19 +1239,11 @@
                           <label>{t("accessories")}</label>
                           <select value={selectedAccId} onChange={e => handleSelectAccessory(e.target.value)}>
                             <option value="">-- {t("accessories")} --</option>
-                            {state.accessories.map(a => (
-                              <option key={a.id} value={a.id}>{a.name} ({a.stock}) - {fmtINR(a.sellPrice)}</option>
-                            ))}
+                            {state.accessories.map(a => <option key={a.id} value={a.id}>{a.name} ({a.stock}) - {fmtINR(a.sellPrice)}</option>)}
                           </select>
                         </div>
-                        <div className="field" style={{ width: 95 }}>
-                          <label>{t("rate")}</label>
-                          <input type="number" min="0" value={accRateInput} onChange={e => setAccRateInput(e.target.value)} />
-                        </div>
-                        <div className="field" style={{ width: 70 }}>
-                          <label>{t("qty")}</label>
-                          <input type="number" min="1" value={accQty} onChange={e => setAccQty(e.target.value)} />
-                        </div>
+                        <div className="field" style={{ width: 95 }}><label>{t("rate")}</label><input type="number" min="0" value={accRateInput} onChange={e => setAccRateInput(e.target.value)} /></div>
+                        <div className="field" style={{ width: 70 }}><label>{t("qty")}</label><input type="number" min="1" value={accQty} onChange={e => setAccQty(e.target.value)} /></div>
                         <button type="button" className="btn btn-primary" style={{ height: 38 }} onClick={addAccessoryToCart}>+</button>
                       </div>
                     </div>
@@ -1374,8 +1252,8 @@
                   <form className="card" onSubmit={handleCompleteSale}>
                     <h3 style={{ marginBottom: 10 }}>{t("pos")}</h3>
                     <div className="form-grid" style={{ marginBottom: 12 }}>
-                      <div className="field"><label>{lang === "gu" ? "ગ્રાહકનું નામ" : "Customer Name"}</label><input value={customerName} onChange={e => setCustomerName(e.target.value)} /></div>
-                      <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Mobile Number"}</label><input value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} /></div>
+                      <div className="field"><label>{lang === "gu" ? "ગ્રાહક" : "Customer"}</label><input value={customerName} onChange={e => setCustomerName(e.target.value)} /></div>
+                      <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Phone"}</label><input value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} /></div>
                     </div>
 
                     {cartMobiles.map((m, idx) => (
@@ -1383,8 +1261,7 @@
                         <div><b>{m.brand} {m.model}</b> <span style={{ fontSize: 12, color: "var(--muted)" }}>({m.imei1})</span></div>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                           <select value={m.saleCondition} onChange={e => setCartMobiles(prev => prev.map((x, i) => i === idx ? { ...x, saleCondition: e.target.value } : x))} style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--surface-2)" }}>
-                            <option value="New">{t("newItem")}</option>
-                            <option value="Used">{t("usedItem")}</option>
+                            <option value="New">{t("newItem")}</option><option value="Used">{t("usedItem")}</option>
                           </select>
                           <input type="number" value={m.salePrice} onChange={e => setCartMobiles(prev => prev.map((x, i) => i === idx ? { ...x, salePrice: Number(e.target.value || 0) } : x))} style={{ width: 95, padding: "4px 8px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--surface-2)" }} />
                           <button type="button" className="btn btn-sm btn-danger" onClick={() => setCartMobiles(prev => prev.filter((_, i) => i !== idx))}>×</button>
@@ -1409,23 +1286,18 @@
                     <div className="form-grid" style={{ marginTop: 12 }}>
                       <div className="field"><label>{lang === "gu" ? "ડિસ્કાઉન્ટ" : "Discount"}</label><input type="number" value={discount} onChange={e => setDiscount(e.target.value)} /></div>
                       <div className="field">
-                        <label>{lang === "gu" ? "ચુકવણી પ્રકાર" : "Payment Mode"}</label>
+                        <label>{lang === "gu" ? "ચુકવણી" : "Payment"}</label>
                         <select value={paymentMode} onChange={e => setPaymentMode(e.target.value)}>
-                          <option value="Cash">{t("cash")}</option>
-                          <option value="Online">{t("online")}</option>
-                          <option value="Udhar">{t("udhar")}</option>
+                          <option value="Cash">{t("cash")}</option><option value="Online">{t("online")}</option><option value="Udhar">{t("udhar")}</option>
                         </select>
                       </div>
-                      <div className="field">
-                        <label>{lang === "gu" ? "મળેલ રકમ" : "Amount Received"}</label>
-                        <input type="number" placeholder={String(grandTotal)} value={amountReceived} onChange={e => setAmountReceived(e.target.value)} disabled={paymentMode === "Udhar"} />
-                      </div>
+                      <div className="field"><label>{lang === "gu" ? "મળેલ" : "Received"}</label><input type="number" placeholder={String(grandTotal)} value={amountReceived} onChange={e => setAmountReceived(e.target.value)} disabled={paymentMode === "Udhar"} /></div>
                     </div>
 
                     <div style={{ marginTop: 14, padding: 12, borderRadius: 10, background: "var(--surface-2)" }}>
                       <div>{lang === "gu" ? "કુલ બિલ" : "Grand Total"}: <b style={{ fontSize: 18 }}>{fmtINR(grandTotal)}</b></div>
                     </div>
-                    <div style={{ marginTop: 12 }}><button className="btn btn-success" type="submit" style={{ width: "100%", justifyContent: "center" }}>{t("completeSale")}</button></div>
+                    <div style={{ marginTop: 12 }}><button className="btn btn-success" type="submit" style={{ width: "100%" }}>{t("completeSale")}</button></div>
                   </form>
                 </div>
               )}
@@ -1440,9 +1312,7 @@
                     {invoiceTabMode === "sales" && (
                       <div className="seg-group">
                         {["All", "New", "Used"].map(c => (
-                          <button key={c} className={`seg-btn ${salesConditionFilter === c ? "active" : ""}`} onClick={() => setSalesConditionFilter(c)}>
-                            {c === "All" ? t("all") : c === "New" ? t("newItem") : t("usedItem")}
-                          </button>
+                          <button key={c} className={`seg-btn ${salesConditionFilter === c ? "active" : ""}`} onClick={() => setSalesConditionFilter(c)}>{c === "All" ? t("all") : c === "New" ? t("newItem") : t("usedItem")}</button>
                         ))}
                       </div>
                     )}
@@ -1451,24 +1321,13 @@
                   {invoiceTabMode === "sales" ? (
                     <div className="table-wrap">
                       <table>
-                        <thead>
-                          <tr>
-                            <th>{lang === "gu" ? "બિલ નં." : "Invoice"}</th>
-                            <th>{lang === "gu" ? "ગ્રાહક" : "Customer"}</th>
-                            <th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th>
-                            <th>{lang === "gu" ? "કુલ રકમ" : "Total"}</th>
-                            <th>{lang === "gu" ? "બાકી ઉધાર" : "Due"}</th>
-                            <th>{lang === "gu" ? "ક્રિયા" : "Actions"}</th>
-                          </tr>
-                        </thead>
+                        <thead><tr><th>{lang === "gu" ? "બિલ" : "Invoice"}</th><th>{lang === "gu" ? "ગ્રાહક" : "Customer"}</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "કુલ" : "Total"}</th><th>{lang === "gu" ? "બાકી" : "Due"}</th><th>{lang === "gu" ? "ક્રિયા" : "Actions"}</th></tr></thead>
                         <tbody>
                           {state.sales.filter(s => salesConditionFilter === "All" || s.conditionTag === salesConditionFilter).map(s => (
                             <tr key={s.id}>
-                              <td>{s.id}</td>
-                              <td>{s.customerName}</td>
+                              <td>{s.id}</td><td>{s.customerName}</td>
                               <td><span className={`badge ${s.conditionTag === "New" ? "badge-new" : "badge-used"}`}>{s.conditionTag === "New" ? t("newItem") : s.conditionTag === "Used" ? t("usedItem") : s.conditionTag}</span></td>
-                              <td>{fmtINR(s.grandTotal)}</td>
-                              <td>{fmtINR(s.dueAmount)}</td>
+                              <td>{fmtINR(s.grandTotal)}</td><td>{fmtINR(s.dueAmount)}</td>
                               <td style={{ display: "flex", gap: 6 }}>
                                 <button className="btn btn-sm btn-primary" onClick={() => setActiveSaleInvId(s.id)}>{t("printInvoice")}</button>
                                 <button className="btn btn-sm" onClick={() => setEditingInvoice({ ...s })}>{t("editInvoice")}</button>
@@ -1482,24 +1341,11 @@
                   ) : (
                     <div className="table-wrap">
                       <table>
-                        <thead>
-                          <tr>
-                            <th>{lang === "gu" ? "ખરીદી નં." : "Purchase ID"}</th>
-                            <th>{lang === "gu" ? "વિક્રેતા" : "Seller"}</th>
-                            <th>{lang === "gu" ? "મોબાઈલ" : "Device"}</th>
-                            <th>IMEI</th>
-                            <th>{lang === "gu" ? "કુલ ખર્ચ" : "Total"}</th>
-                            <th>{lang === "gu" ? "બિલ" : "Invoice"}</th>
-                          </tr>
-                        </thead>
+                        <thead><tr><th>{lang === "gu" ? "ખરીદી" : "Purchase"}</th><th>{lang === "gu" ? "વિક્રેતા" : "Seller"}</th><th>{lang === "gu" ? "મોબાઈલ" : "Device"}</th><th>IMEI</th><th>{lang === "gu" ? "કુલ" : "Total"}</th><th>{lang === "gu" ? "બિલ" : "Bill"}</th></tr></thead>
                         <tbody>
                           {state.purchases.map(p => (
                             <tr key={p.id}>
-                              <td>{p.id}</td>
-                              <td>{p.sellerName}</td>
-                              <td>{p.brand} {p.model}</td>
-                              <td>{p.imei1}</td>
-                              <td>{fmtINR(p.totalCost)}</td>
+                              <td>{p.id}</td><td>{p.sellerName}</td><td>{p.brand} {p.model}</td><td>{p.imei1}</td><td>{fmtINR(p.totalCost)}</td>
                               <td><button className="btn btn-sm btn-primary" onClick={() => setActivePurchaseInvId(p.id)}>{t("printInvoice")}</button></td>
                             </tr>
                           ))}
@@ -1515,13 +1361,18 @@
                   <form className="card" onSubmit={handleProcessReturn}>
                     <h3 style={{ marginBottom: 12 }}>{t("returns")}</h3>
                     <div className="form-grid">
-                      <div className="field"><label>IMEI *</label><input value={retImei} onChange={e => setRetImei(e.target.value)} required /></div>
-                      <div className="field"><label>{lang === "gu" ? "કપાત રકમ" : "Deduction"}</label><input type="number" value={retDeduction} onChange={e => setRetDeduction(e.target.value)} /></div>
                       <div className="field">
-                        <label>{lang === "gu" ? "સ્ટોક સ્ટેટસ" : "Stock Status"}</label>
+                        <label>IMEI *</label>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <input value={retImei} onChange={e => setRetImei(e.target.value)} required style={{ flex: 1 }} />
+                          <button type="button" className="btn btn-sm" onClick={() => setScannerTarget("return")}>📷</button>
+                        </div>
+                      </div>
+                      <div className="field"><label>{lang === "gu" ? "કપાત" : "Deduction"}</label><input type="number" value={retDeduction} onChange={e => setRetDeduction(e.target.value)} /></div>
+                      <div className="field">
+                        <label>{lang === "gu" ? "સ્ટોક" : "Stock"}</label>
                         <select value={retStockStatus} onChange={e => setRetStockStatus(e.target.value)}>
-                          <option value="Returned">{t("returned")}</option>
-                          <option value="Available">{t("available")}</option>
+                          <option value="Returned">{t("returned")}</option><option value="Available">{t("available")}</option>
                         </select>
                       </div>
                       <div className="field"><label>{lang === "gu" ? "કારણ" : "Reason"}</label><input value={retReason} onChange={e => setRetReason(e.target.value)} /></div>
@@ -1541,9 +1392,7 @@
                       <table>
                         <thead><tr><th>IMEI</th><th>{lang === "gu" ? "બિલ" : "Invoice"}</th><th>{lang === "gu" ? "કપાત" : "Cut"}</th><th>{lang === "gu" ? "રિફંડ" : "Refund"}</th></tr></thead>
                         <tbody>
-                          {state.returns.map(r => (
-                            <tr key={r.id}><td>{r.imei1}</td><td>{r.invoiceId}</td><td>{fmtINR(r.deduction)}</td><td>{fmtINR(r.refundDue)}</td></tr>
-                          ))}
+                          {state.returns.map(r => <tr key={r.id}><td>{r.imei1}</td><td>{r.invoiceId}</td><td>{fmtINR(r.deduction)}</td><td>{fmtINR(r.refundDue)}</td></tr>)}
                         </tbody>
                       </table>
                     </div>
@@ -1588,13 +1437,7 @@
                     <div className="form-grid">
                       <div className="field"><label>{lang === "gu" ? "ગ્રાહક" : "Customer"}</label><input value={refForm.customerName} onChange={e => setRefForm({ ...refForm, customerName: e.target.value })} /></div>
                       <div className="field"><label>{lang === "gu" ? "રકમ" : "Amount"} *</label><input type="number" value={refForm.amount} onChange={e => setRefForm({ ...refForm, amount: e.target.value })} required /></div>
-                      <div className="field">
-                        <label>{lang === "gu" ? "પ્રકાર" : "Mode"}</label>
-                        <select value={refForm.paymentMode} onChange={e => setRefForm({ ...refForm, paymentMode: e.target.value })}>
-                          <option value="Cash">{t("cash")}</option>
-                          <option value="Online">{t("online")}</option>
-                        </select>
-                      </div>
+                      <div className="field"><label>{lang === "gu" ? "પ્રકાર" : "Mode"}</label><select value={refForm.paymentMode} onChange={e => setRefForm({ ...refForm, paymentMode: e.target.value })}><option value="Cash">{t("cash")}</option><option value="Online">{t("online")}</option></select></div>
                       <div className="field"><label>{lang === "gu" ? "કારણ" : "Reason"}</label><input value={refForm.reason} onChange={e => setRefForm({ ...refForm, reason: e.target.value })} /></div>
                     </div>
                     <div style={{ marginTop: 12 }}><button className="btn btn-warning" type="submit">{t("saveRefund")}</button></div>
@@ -1653,11 +1496,7 @@
                     <div className="table-wrap">
                       <table>
                         <thead><tr><th>{lang === "gu" ? "તારીખ" : "Date"}</th><th>{lang === "gu" ? "કેટેગરી" : "Category"}</th><th>{lang === "gu" ? "રકમ" : "Amount"}</th></tr></thead>
-                        <tbody>
-                          {state.expenses.map(e => (
-                            <tr key={e.id}><td>{e.date}</td><td>{e.category}</td><td>{fmtINR(e.amount)}</td></tr>
-                          ))}
-                        </tbody>
+                        <tbody>{state.expenses.map(e => <tr key={e.id}><td>{e.date}</td><td>{e.category}</td><td>{fmtINR(e.amount)}</td></tr>)}</tbody>
                       </table>
                     </div>
                   </div>
@@ -1670,26 +1509,17 @@
                     <h3 style={{ marginBottom: 10 }}>{lang === "gu" ? "ગ્રાહક ખાતાવહી" : "Customer Ledger"}</h3>
                     <div className="table-wrap">
                       <table>
-                        <thead><tr><th>{lang === "gu" ? "ગ્રાહક" : "Customer"}</th><th>{lang === "gu" ? "કુલ બિલ" : "Total"}</th><th>{lang === "gu" ? "બાકી" : "Due"}</th></tr></thead>
-                        <tbody>
-                          {state.sales.map(s => (
-                            <tr key={s.id}><td>{s.customerName}</td><td>{fmtINR(s.grandTotal)}</td><td>{fmtINR(s.dueAmount)}</td></tr>
-                          ))}
-                        </tbody>
+                        <thead><tr><th>{lang === "gu" ? "ગ્રાહક" : "Customer"}</th><th>{lang === "gu" ? "કુલ" : "Total"}</th><th>{lang === "gu" ? "બાકી" : "Due"}</th></tr></thead>
+                        <tbody>{state.sales.map(s => <tr key={s.id}><td>{s.customerName}</td><td>{fmtINR(s.grandTotal)}</td><td>{fmtINR(s.dueAmount)}</td></tr>)}</tbody>
                       </table>
                     </div>
                   </div>
-
                   <div className="card">
                     <h3 style={{ marginBottom: 10 }}>{lang === "gu" ? "સપ્લાયર ખાતાવહી" : "Supplier Ledger"}</h3>
                     <div className="table-wrap">
                       <table>
                         <thead><tr><th>{lang === "gu" ? "વિક્રેતા" : "Seller"}</th><th>{lang === "gu" ? "ખરીદી" : "Purchase"}</th><th>{lang === "gu" ? "આપવાના" : "Payable"}</th></tr></thead>
-                        <tbody>
-                          {state.purchases.map(p => (
-                            <tr key={p.id}><td>{p.sellerName}</td><td>{fmtINR(p.totalCost)}</td><td>{fmtINR(p.dueAmount)}</td></tr>
-                          ))}
-                        </tbody>
+                        <tbody>{state.purchases.map(p => <tr key={p.id}><td>{p.sellerName}</td><td>{fmtINR(p.totalCost)}</td><td>{fmtINR(p.dueAmount)}</td></tr>)}</tbody>
                       </table>
                     </div>
                   </div>
@@ -1713,8 +1543,7 @@
                       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement("a");
-                      a.href = url; a.download = `SS_Mobile_Backup_${todayStr()}.json`; a.click();
-                      URL.revokeObjectURL(url);
+                      a.href = url; a.download = `SS_Mobile_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(url);
                     }}>{t("backupJson")}</button>
                     <label className="btn">
                       {t("restoreJson")}
@@ -1726,10 +1555,8 @@
                           try {
                             const parsed = JSON.parse(ev.target.result);
                             mutateBusinessData(prev => ({ ...prev, ...parsed, auth: { ...prev.auth, loggedIn: true } }));
-                            notify(lang === "gu" ? "બેકઅપ રિસ્ટોર થયું" : "Backup restored");
-                          } catch {
-                            notify(lang === "gu" ? "અમાન્ય ફાઈલ" : "Invalid backup file");
-                          }
+                            notify("Backup restored");
+                          } catch { notify("Invalid file"); }
                         };
                         reader.readAsText(file);
                       }} />
@@ -1744,11 +1571,10 @@
                     <h3 style={{ marginBottom: 12 }}>{t("settings")}</h3>
                     <div className="form-grid">
                       <div className="field"><label>{lang === "gu" ? "દુકાનનું નામ" : "Shop Name"}</label><input value={state.settings.shopName} onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopName: e.target.value } }))} /></div>
-                      <div className="field"><label>{lang === "gu" ? "ફોન નંબર" : "Phone"}</label><input value={state.settings.phone} onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, phone: e.target.value } }))} /></div>
+                      <div className="field"><label>{lang === "gu" ? "ફોન" : "Phone"}</label><input value={state.settings.phone} onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, phone: e.target.value } }))} /></div>
                       <div className="field"><label>{lang === "gu" ? "સરનામું" : "Address"}</label><input value={state.settings.address} onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, address: e.target.value } }))} /></div>
-                      <div className="field"><label>Firebase Realtime URL</label><input placeholder="https://your-project-default-rtdb.firebaseio.com" value={state.settings.firebaseUrl} onChange={e => setState(prev => ({ ...prev, settings: { ...prev.settings, firebaseUrl: e.target.value } }))} /></div>
+                      <div className="field"><label>Firebase Realtime URL</label><input value={state.settings.firebaseUrl} onChange={e => setState(prev => ({ ...prev, settings: { ...prev.settings, firebaseUrl: e.target.value } }))} /></div>
                     </div>
-
                     <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <button className="btn btn-primary" onClick={() => pushToFirebase(false)}>{t("syncFirebase")}</button>
                       <button className="btn btn-success" onClick={() => pullFromFirebase(true)}>{t("pullFirebase")}</button>
@@ -1757,32 +1583,19 @@
                     <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
                       <label style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", display: "block", marginBottom: 6 }}>{t("shopLogo")}</label>
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            const dataUrl = await readFileAsDataUrl(f, 200);
-                            mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopLogo: dataUrl, showLogoOnBill: true } }));
-                            notify(lang === "gu" ? "લોગો અપલોડ થયો" : "Shop logo uploaded");
-                          }}
-                        />
-                        {state.settings.shopLogo && (
-                          <button type="button" className="btn btn-sm btn-danger" onClick={() => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopLogo: "" } }))}>
-                            {t("remove")}
-                          </button>
-                        )}
+                        <input type="file" accept="image/*" onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const dataUrl = await readFileAsDataUrl(f, 180);
+                          mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopLogo: dataUrl, showLogoOnBill: true } }));
+                        }} />
+                        {state.settings.shopLogo && <button type="button" className="btn btn-sm btn-danger" onClick={() => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopLogo: "" } }))}>{t("remove")}</button>}
                       </div>
                       {state.settings.shopLogo && (
                         <div className="preview-box">
-                          <img src={state.settings.shopLogo} alt="Logo Preview" />
+                          <img src={state.settings.shopLogo} alt="Logo" />
                           <label style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
-                            <input
-                              type="checkbox"
-                              checked={!!state.settings.showLogoOnBill}
-                              onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, showLogoOnBill: e.target.checked } }))}
-                            />
+                            <input type="checkbox" checked={!!state.settings.showLogoOnBill} onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, showLogoOnBill: e.target.checked } }))} />
                             {t("showOnBill")}
                           </label>
                         </div>
@@ -1792,32 +1605,19 @@
                     <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
                       <label style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", display: "block", marginBottom: 6 }}>{t("shopStamp")}</label>
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            const dataUrl = await readFileAsDataUrl(f, 260);
-                            mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopStamp: dataUrl, showStampOnBill: true } }));
-                            notify(lang === "gu" ? "સ્ટેમ્પ / સહી અપલોડ થઈ" : "Stamp / signature uploaded");
-                          }}
-                        />
-                        {state.settings.shopStamp && (
-                          <button type="button" className="btn btn-sm btn-danger" onClick={() => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopStamp: "" } }))}>
-                            {t("remove")}
-                          </button>
-                        )}
+                        <input type="file" accept="image/*" onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const dataUrl = await readFileAsDataUrl(f, 220);
+                          mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopStamp: dataUrl, showStampOnBill: true } }));
+                        }} />
+                        {state.settings.shopStamp && <button type="button" className="btn btn-sm btn-danger" onClick={() => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, shopStamp: "" } }))}>{t("remove")}</button>}
                       </div>
                       {state.settings.shopStamp && (
                         <div className="preview-box">
-                          <img src={state.settings.shopStamp} alt="Stamp Preview" />
+                          <img src={state.settings.shopStamp} alt="Stamp" />
                           <label style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
-                            <input
-                              type="checkbox"
-                              checked={!!state.settings.showStampOnBill}
-                              onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, showStampOnBill: e.target.checked } }))}
-                            />
+                            <input type="checkbox" checked={!!state.settings.showStampOnBill} onChange={e => mutateBusinessData(prev => ({ ...prev, settings: { ...prev.settings, showStampOnBill: e.target.checked } }))} />
                             {t("showOnBill")}
                           </label>
                         </div>
@@ -1828,14 +1628,8 @@
                   <form className="card" onSubmit={handleUpdateCredentials}>
                     <h3 style={{ marginBottom: 12 }}>{t("updateLogin")}</h3>
                     <div className="form-grid" style={{ gridTemplateColumns: "1fr" }}>
-                      <div className="field">
-                        <label>{t("username")}</label>
-                        <input value={editUsername} onChange={e => setEditUsername(e.target.value)} required />
-                      </div>
-                      <div className="field">
-                        <label>{t("password")}</label>
-                        <input type="password" placeholder="••••••" value={newPass} onChange={e => setNewPass(e.target.value)} />
-                      </div>
+                      <div className="field"><label>{t("username")}</label><input value={editUsername} onChange={e => setEditUsername(e.target.value)} required /></div>
+                      <div className="field"><label>{t("password")}</label><input type="password" placeholder="••••••" value={newPass} onChange={e => setNewPass(e.target.value)} /></div>
                       <button className="btn btn-primary" type="submit">{t("updateLogin")}</button>
                     </div>
                   </form>
@@ -1862,49 +1656,25 @@
                   </div>
                   <button className="btn btn-sm btn-danger" onClick={() => setActiveSaleInvId(null)}>×</button>
                 </div>
-
                 <div className={`invoice-box ${state.settings.invoiceFormat === "Thermal" ? "thermal" : ""}`}>
-                  {renderBillHeader(
-                    lang === "gu" ? "વેચાણ બિલ (SALE INVOICE)" : "SALE INVOICE",
-                    activeSaleInvoice.id,
-                    activeSaleInvoice.date,
-                    lang === "gu" ? "ગ્રાહક" : "Customer",
-                    activeSaleInvoice.customerName,
-                    activeSaleInvoice.customerPhone
-                  )}
-
+                  {renderBillHeader(lang === "gu" ? "વેચાણ બિલ" : "SALE INVOICE", activeSaleInvoice.id, activeSaleInvoice.date, lang === "gu" ? "ગ્રાહક" : "Customer", activeSaleInvoice.customerName, activeSaleInvoice.customerPhone)}
                   <table style={{ marginTop: 12 }}>
                     <thead><tr><th>{lang === "gu" ? "વિગત" : "Item"}</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "કિંમત" : "Amount"}</th></tr></thead>
                     <tbody>
                       {(activeSaleInvoice.mobiles || []).map((m, i) => (
-                        <tr key={i}>
-                          <td>{m.brand} {m.model} (IMEI: {m.imei1}){m.returned ? ` [${t("returned")}]` : ""}</td>
-                          <td>{m.condition === "New" ? t("newItem") : t("usedItem")}</td>
-                          <td>{fmtINR(m.salePrice)}</td>
-                        </tr>
+                        <tr key={i}><td>{m.brand} {m.model} (IMEI: {m.imei1}){m.returned ? ` [${t("returned")}]` : ""}</td><td>{m.condition === "New" ? t("newItem") : t("usedItem")}</td><td>{fmtINR(m.salePrice)}</td></tr>
                       ))}
                       {(activeSaleInvoice.accessories || []).map((a, i) => (
-                        <tr key={"a" + i}>
-                          <td>{a.name} × {a.qty} (@ {fmtINR(a.sellPrice)})</td>
-                          <td>{t("accessories")}</td>
-                          <td>{fmtINR(a.sellPrice * a.qty)}</td>
-                        </tr>
+                        <tr key={"a" + i}><td>{a.name} × {a.qty} (@ {fmtINR(a.sellPrice)})</td><td>{t("accessories")}</td><td>{fmtINR(a.sellPrice * a.qty)}</td></tr>
                       ))}
                     </tbody>
                   </table>
-
                   <div style={{ marginTop: 12, textAlign: "right", fontSize: 13 }}>
                     <div>{lang === "gu" ? "કુલ રકમ" : "Grand Total"}: <b>{fmtINR(activeSaleInvoice.grandTotal)}</b></div>
                     <div>{lang === "gu" ? "મળેલ" : "Paid"}: {fmtINR(activeSaleInvoice.receivedAmount)}</div>
                     <div>{lang === "gu" ? "બાકી" : "Due"}: <b>{fmtINR(activeSaleInvoice.dueAmount)}</b></div>
                   </div>
-
-                  {activeSaleInvoice.correctionNote && (
-                    <div style={{ marginTop: 10, padding: 8, background: "#f8fafc", border: "1px dashed #64748b", fontSize: 12 }}>
-                      <b>Note:</b> {activeSaleInvoice.correctionNote}
-                    </div>
-                  )}
-
+                  {activeSaleInvoice.correctionNote && <div style={{ marginTop: 10, padding: 8, background: "#f8fafc", border: "1px dashed #64748b", fontSize: 12 }}><b>Note:</b> {activeSaleInvoice.correctionNote}</div>}
                   {renderBillFooter()}
                 </div>
               </div>
@@ -1918,34 +1688,16 @@
                   <button className="btn btn-sm btn-primary" onClick={() => window.print()}>{t("printInvoice")}</button>
                   <button className="btn btn-sm btn-danger" onClick={() => setActivePurchaseInvId(null)}>×</button>
                 </div>
-
                 <div className="invoice-box">
-                  {renderBillHeader(
-                    lang === "gu" ? "ખરીદી બિલ (PURCHASE INVOICE)" : "PURCHASE INVOICE",
-                    activePurchaseInvoice.id,
-                    activePurchaseInvoice.date,
-                    lang === "gu" ? "વિક્રેતા" : "Seller",
-                    activePurchaseInvoice.sellerName,
-                    activePurchaseInvoice.sellerPhone
-                  )}
-
+                  {renderBillHeader(lang === "gu" ? "ખરીદી બિલ" : "PURCHASE INVOICE", activePurchaseInvoice.id, activePurchaseInvoice.date, lang === "gu" ? "વિક્રેતા" : "Seller", activePurchaseInvoice.sellerName, activePurchaseInvoice.sellerPhone)}
                   <table style={{ marginTop: 12 }}>
-                    <thead><tr><th>{lang === "gu" ? "મોબાઈલ" : "Device"}</th><th>IMEI</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "કુલ ખર્ચ" : "Total"}</th></tr></thead>
-                    <tbody>
-                      <tr>
-                        <td>{activePurchaseInvoice.brand} {activePurchaseInvoice.model}</td>
-                        <td>{activePurchaseInvoice.imei1}</td>
-                        <td>{activePurchaseInvoice.condition === "New" ? t("newItem") : t("usedItem")}</td>
-                        <td><b>{fmtINR(activePurchaseInvoice.totalCost)}</b></td>
-                      </tr>
-                    </tbody>
+                    <thead><tr><th>{lang === "gu" ? "મોબાઈલ" : "Device"}</th><th>IMEI</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "કુલ" : "Total"}</th></tr></thead>
+                    <tbody><tr><td>{activePurchaseInvoice.brand} {activePurchaseInvoice.model}</td><td>{activePurchaseInvoice.imei1}</td><td>{activePurchaseInvoice.condition === "New" ? t("newItem") : t("usedItem")}</td><td><b>{fmtINR(activePurchaseInvoice.totalCost)}</b></td></tr></tbody>
                   </table>
-
                   <div style={{ marginTop: 12, textAlign: "right", fontSize: 13 }}>
                     <div>{lang === "gu" ? "ચુકવેલ" : "Paid"}: {fmtINR(activePurchaseInvoice.paidAmount)}</div>
-                    <div>{lang === "gu" ? "બાકી ઉધાર" : "Due"}: <b>{fmtINR(activePurchaseInvoice.dueAmount)}</b></div>
+                    <div>{lang === "gu" ? "બાકી" : "Due"}: <b>{fmtINR(activePurchaseInvoice.dueAmount)}</b></div>
                   </div>
-
                   {renderBillFooter()}
                 </div>
               </div>
@@ -1957,10 +1709,10 @@
               <form className="modal-card" onClick={e => e.stopPropagation()} onSubmit={saveInvoiceEdit}>
                 <h3 style={{ marginBottom: 12 }}>{t("editInvoice")} - {editingInvoice.id}</h3>
                 <div className="form-grid">
-                  <div className="field"><label>{lang === "gu" ? "ગ્રાહકનું નામ" : "Customer Name"}</label><input value={editingInvoice.customerName} onChange={e => setEditingInvoice({ ...editingInvoice, customerName: e.target.value })} /></div>
-                  <div className="field"><label>{lang === "gu" ? "કુલ રકમ" : "Grand Total"}</label><input type="number" value={editingInvoice.grandTotal} onChange={e => setEditingInvoice({ ...editingInvoice, grandTotal: e.target.value })} /></div>
-                  <div className="field"><label>{lang === "gu" ? "મળેલ રકમ" : "Received Amount"}</label><input type="number" value={editingInvoice.receivedAmount} onChange={e => setEditingInvoice({ ...editingInvoice, receivedAmount: e.target.value })} /></div>
-                  <div className="field"><label>{lang === "gu" ? "સુધારા નોંધ" : "Correction Note"}</label><input value={editingInvoice.correctionNote || ""} onChange={e => setEditingInvoice({ ...editingInvoice, correctionNote: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "ગ્રાહક" : "Customer"}</label><input value={editingInvoice.customerName} onChange={e => setEditingInvoice({ ...editingInvoice, customerName: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "કુલ" : "Total"}</label><input type="number" value={editingInvoice.grandTotal} onChange={e => setEditingInvoice({ ...editingInvoice, grandTotal: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "મળેલ" : "Paid"}</label><input type="number" value={editingInvoice.receivedAmount} onChange={e => setEditingInvoice({ ...editingInvoice, receivedAmount: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "નોંધ" : "Note"}</label><input value={editingInvoice.correctionNote || ""} onChange={e => setEditingInvoice({ ...editingInvoice, correctionNote: e.target.value })} /></div>
                 </div>
                 <div style={{ marginTop: 14, display: "flex", gap: 8 }}>
                   <button className="btn btn-primary" type="submit">Save</button>
@@ -1970,6 +1722,7 @@
             </div>
           )}
 
+          {scannerTarget && <ImeiScannerModal onClose={() => setScannerTarget(null)} onDetected={onScanned} />}
           {toast && <div className="toast no-print">{toast}</div>}
         </div>
       );
