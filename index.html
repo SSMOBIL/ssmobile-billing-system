@@ -132,7 +132,7 @@
     .party-suggest-item:hover { background: var(--primary-soft); }
     .party-suggest-item span { font-size: 11.5px; color: var(--muted); }
     .input-group-row { display: flex; gap: 6px; align-items: center; width: 100%; min-width: 0; }
-    .input-group-row input { flex: 1; min-width: 0; }
+    .input-group-row input, .input-group-row select { flex: 1; min-width: 0; }
     .btn {
       border: 1px solid var(--border); background: var(--surface-2); padding: 8px 13px;
       border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600;
@@ -156,6 +156,15 @@
     .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-new { background: #dcfce7; color: #166534; }
     .badge-used { background: #fef3c7; color: #92400e; }
+    .brand-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600;
+    }
+    .brand-chip button {
+      border: none; background: transparent; color: var(--danger); font-weight: 800;
+      cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px;
+    }
     .toast {
       position: fixed; bottom: 72px; right: 18px; background: #0f172a; color: #fff;
       padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 999;
@@ -350,6 +359,23 @@
 
     const DEFAULT_FIREBASE_URL = "https://ss-mobile-shop-default-rtdb.asia-southeast1.firebasedatabase.app";
 
+    const DEFAULT_BRANDS = [
+      "Apple", "Samsung", "Vivo", "Oppo", "Xiaomi", "Redmi", "Realme",
+      "OnePlus", "Motorola", "Nothing", "Google", "Poco", "iQOO",
+      "Infinix", "Tecno", "Nokia"
+    ];
+
+    function mergeBrandsList(...lists) {
+      const map = new Map();
+      lists.flat().forEach(b => {
+        const clean = String(b || "").trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!map.has(key)) map.set(key, clean);
+      });
+      return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    }
+
     function formatDateDDMonthYYYY(isoOrDate) {
       if (!isoOrDate) return "";
       const parts = String(isoOrDate).slice(0, 10).split("-");
@@ -381,7 +407,7 @@
         udharLenaSub: "Amount to collect from customers",
         udharDenaSub: "Amount to pay to sellers/suppliers",
         totalExpenses: "Total Expenses", totalRefunds: "Total Refunds",
-        all: "All", newItem: "New", usedItem: "Used", cash: "Cash", online: "Online",
+        all: "All", newItem: "New", usedItem: "Second", cash: "Cash", online: "Online",
         udhar: "Udhar", cheque: "Cheque", paid: "Paid", returned: "Returned", available: "Available", sold: "Sold",
         savePurchase: "Save Purchase & Add Stock", completeSale: "Generate Bill & Complete Sale",
         markPaid: "Mark Paid", processReturn: "Process IMEI Return", saveRefund: "Save Refund",
@@ -397,7 +423,10 @@
         resetFrom01: "Reset Data & Start From 01",
         monthlyStatementTitle: "Monthly Register",
         printMonthlyPdf: "Print / Save Monthly PDF",
-        contactsBtn: "Contacts"
+        selectBrand: "-- Select Brand --",
+        addNewBrandOption: "+ Add New Brand...",
+        newBrandPlaceholder: "Enter brand name...",
+        manageBrands: "Manage Brand List"
       },
       gu: {
         appName: "SS Mobile", subTitle: "મોબાઈલ શોપ મેનેજર", loginTitle: "શોપ લોગિન",
@@ -419,7 +448,7 @@
         udharLenaSub: "ગ્રાહકો પાસેથી લેવાની રકમ",
         udharDenaSub: "વિક્રેતા/સપ્લાયરને આપવાની રકમ",
         totalExpenses: "કુલ ખર્ચ", totalRefunds: "કુલ રિફંડ",
-        all: "બધા", newItem: "નવો (New)", usedItem: "જૂનો (Used)", cash: "રોકડ (Cash)", online: "ઓનલાઈન (Online)",
+        all: "બધા", newItem: "નવો (New)", usedItem: "સેકન્ડ (Second)", cash: "રોકડ (Cash)", online: "ઓનલાઈન (Online)",
         udhar: "ઉધાર (Udhar)", cheque: "ચેક (Cheque)", paid: "ભરેલ (Paid)", returned: "રિટર્ન", available: "ઉપલબ્ધ", sold: "વેચાયેલ",
         savePurchase: "ખરીદી સાચવો અને સ્ટોક ઉમેરો", completeSale: "બિલ બનાવો અને વેચાણ પૂર્ણ કરો",
         markPaid: "ભરેલ કરો", processReturn: "IMEI રિટર્ન પૂર્ણ કરો", saveRefund: "રિફંડ સાચવો",
@@ -435,7 +464,10 @@
         resetFrom01: "ડેટા રીસેટ કરી 01 થી શરૂ કરો",
         monthlyStatementTitle: "માસિક રજિસ્ટર",
         printMonthlyPdf: "માસિક PDF પ્રિન્ટ કરો",
-        contactsBtn: "કોન્ટેક્ટ"
+        selectBrand: "-- બ્રાન્ડ પસંદ કરો --",
+        addNewBrandOption: "+ નવી બ્રાન્ડ ઉમેરો...",
+        newBrandPlaceholder: "નવી બ્રાન્ડનું નામ લખો...",
+        manageBrands: "બ્રાન્ડ લિસ્ટ મેનેજ કરો"
       }
     };
 
@@ -474,6 +506,7 @@
         shopLogo: "", showLogoOnBill: true, shopStamp: "", showStampOnBill: true,
         firebaseUrl: DEFAULT_FIREBASE_URL, firebaseSecret: ""
       },
+      brands: mergeBrandsList(DEFAULT_BRANDS),
       parties: [],
       purchases: [], inventory: [], sales: [], returns: [], refunds: [], expenses: [],
       accessories: [
@@ -638,9 +671,18 @@
           const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("ss_mobile_manager_pro_v15") || localStorage.getItem("ss_mobile_manager_pro_v7");
           if (saved) {
             const parsed = JSON.parse(saved);
+            const savedInventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+            const savedPurchases = Array.isArray(parsed.purchases) ? parsed.purchases : [];
+            const existingBrands = [
+              ...(Array.isArray(parsed.brands) ? parsed.brands : DEFAULT_BRANDS),
+              ...savedInventory.map(i => i.brand),
+              ...savedPurchases.map(p => p.brand),
+              ...savedPurchases.flatMap(p => Array.isArray(p.items) ? p.items.map(it => it.brand) : [])
+            ];
             return {
               ...INITIAL_STATE,
               ...parsed,
+              brands: mergeBrandsList(existingBrands),
               parties: Array.isArray(parsed.parties) ? parsed.parties : [],
               auth: { ...INITIAL_STATE.auth, ...(parsed.auth || {}) },
               settings: { ...INITIAL_STATE.settings, ...(parsed.settings || {}), firebaseUrl: (parsed.settings && parsed.settings.firebaseUrl) || DEFAULT_FIREBASE_URL }
@@ -692,6 +734,9 @@
       const [pItem, setPItem] = useState({
         condition: "New", brand: "", model: "", imei1: "", purchasePrice: "", repairCost: "0"
       });
+      const [addingNewBrand, setAddingNewBrand] = useState(false);
+      const [newBrandInput, setNewBrandInput] = useState("");
+      const [settingsBrandInput, setSettingsBrandInput] = useState("");
       const [pCart, setPCart] = useState([]);
 
       const [invSearch, setInvSearch] = useState("");
@@ -742,6 +787,40 @@
         setState(prev => ({ ...updater(prev), version: Date.now(), dirty: true }));
       };
 
+      const saveBrandName = (rawName, selectInPurchase = false) => {
+        const clean = String(rawName || "").trim();
+        if (!clean) {
+          notify(lang === "gu" ? "બ્રાન્ડનું નામ લખો" : "Enter brand name");
+          return null;
+        }
+        const existing = (state.brands || []).find(b => b.toLowerCase() === clean.toLowerCase());
+        const finalName = existing || clean;
+        if (!existing) {
+          mutateBusinessData(prev => ({
+            ...prev,
+            brands: mergeBrandsList(prev.brands || DEFAULT_BRANDS, [finalName])
+          }));
+        }
+        if (selectInPurchase) {
+          setPItem(prev => ({ ...prev, brand: finalName }));
+          setAddingNewBrand(false);
+          setNewBrandInput("");
+        }
+        notify(lang === "gu" ? `બ્રાન્ડ "${finalName}" સેવ થઈ` : `Brand "${finalName}" saved`);
+        return finalName;
+      };
+
+      const removeBrandName = (brandToRemove) => {
+        mutateBusinessData(prev => ({
+          ...prev,
+          brands: (prev.brands || []).filter(b => b !== brandToRemove)
+        }));
+        if (pItem.brand === brandToRemove) {
+          setPItem(prev => ({ ...prev, brand: "" }));
+        }
+        notify(lang === "gu" ? "બ્રાન્ડ હટાવી" : "Brand removed");
+      };
+
       useEffect(() => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }, [state]);
@@ -783,6 +862,7 @@
               version: cur.version || Date.now(),
               authMeta: { username: cur.auth.username, passwordHash: cur.auth.passwordHash },
               settings: cloudSettings,
+              brands: cur.brands || DEFAULT_BRANDS,
               parties: cur.parties,
               purchases: cur.purchases,
               inventory: cur.inventory,
@@ -831,6 +911,7 @@
                 language: prev.settings.language,
                 darkMode: prev.settings.darkMode
               } : prev.settings,
+              brands: Array.isArray(remote.brands) ? mergeBrandsList(prev.brands, remote.brands) : prev.brands,
               parties: Array.isArray(remote.parties) ? remote.parties : prev.parties,
               purchases: Array.isArray(remote.purchases) ? remote.purchases : prev.purchases,
               inventory: Array.isArray(remote.inventory) ? remote.inventory : prev.inventory,
@@ -885,65 +966,6 @@
           address: String(address || "").trim(),
           type
         }, ...prevParties];
-      };
-
-      const handlePickFromPhoneContacts = async (target) => {
-        const contactsApi = navigator.contacts;
-        if (!contactsApi || typeof contactsApi.select !== "function") {
-          notify(
-            lang === "gu"
-              ? "આ બ્રાઉઝરમાં ફોન કોન્ટેક્ટ ડાયરેક્ટરી સપોર્ટ નથી. સાચવેલ પાર્ટી લિસ્ટમાંથી પસંદ કરો."
-              : "Phone contact directory is not supported in this browser. Use saved parties or type manually."
-          );
-          setOpenPartyDropdown(target);
-          return;
-        }
-
-        try {
-          const props = ["name", "tel"];
-          if (contactsApi.getProperties) {
-            const supported = await contactsApi.getProperties();
-            if (Array.isArray(supported) && supported.includes("address")) {
-              props.push("address");
-            }
-          }
-          const picked = await contactsApi.select(props, { multiple: false });
-          if (!picked || !picked.length) return;
-
-          const c = picked[0];
-          const pickedName = Array.isArray(c.name) ? (c.name[0] || "") : (c.name || "");
-          const rawTel = Array.isArray(c.tel) ? (c.tel[0] || "") : (c.tel || "");
-          const cleanTel = String(rawTel).replace(/[^\d+]/g, "");
-          let pickedAddr = "";
-          if (Array.isArray(c.address) && c.address[0]) {
-            const addrObj = c.address[0];
-            pickedAddr = [addrObj.street, addrObj.city, addrObj.region, addrObj.postalCode].filter(Boolean).join(", ");
-          }
-
-          if (target === "pos") {
-            if (pickedName) setCustomerName(pickedName);
-            if (cleanTel) setCustomerPhone(cleanTel);
-            if (pickedAddr) setCustomerAddress(pickedAddr);
-            mutateBusinessData(prev => ({
-              ...prev,
-              parties: upsertPartyAuto(prev.parties, pickedName, cleanTel, pickedAddr, "Customer")
-            }));
-          } else if (target === "purchase") {
-            if (pickedName) setPMeta(prev => ({ ...prev, sellerName: pickedName }));
-            if (cleanTel) setPMeta(prev => ({ ...prev, sellerPhone: cleanTel }));
-            if (pickedAddr) setPMeta(prev => ({ ...prev, sellerAddress: pickedAddr }));
-            mutateBusinessData(prev => ({
-              ...prev,
-              parties: upsertPartyAuto(prev.parties, pickedName, cleanTel, pickedAddr, "Supplier")
-            }));
-          }
-          setOpenPartyDropdown(null);
-          notify(lang === "gu" ? `${pickedName || cleanTel} બિલમાં ઉમેરાયું` : `Added ${pickedName || cleanTel} to bill`);
-        } catch (err) {
-          if (err && err.name !== "AbortError") {
-            notify(lang === "gu" ? "કોન્ટેક્ટ વાંચી શકાયું નથી" : "Could not access phone contacts");
-          }
-        }
       };
 
       const handleSaveParty = (e) => {
@@ -1109,15 +1131,20 @@
         const pCost = Number(pItem.purchasePrice || 0);
         const rCost = Number(pItem.repairCost || 0);
         const landed = pCost + rCost;
+        const cleanBrand = pItem.brand.trim();
         setPCart(prev => [...prev, {
           condition: pItem.condition,
-          brand: pItem.brand.trim(),
+          brand: cleanBrand,
           model: pItem.model.trim(),
           imei1: imeiClean,
           purchasePrice: pCost,
           repairCost: rCost,
           landedCost: landed
         }]);
+        mutateBusinessData(prev => ({
+          ...prev,
+          brands: mergeBrandsList(prev.brands || DEFAULT_BRANDS, [cleanBrand])
+        }));
         setPItem(prev => ({ ...prev, brand: "", model: "", imei1: "", purchasePrice: "", repairCost: "0" }));
       };
 
@@ -1178,6 +1205,7 @@
 
         mutateBusinessData(prev => ({
           ...prev,
+          brands: mergeBrandsList(prev.brands || DEFAULT_BRANDS, itemsToSave.map(it => it.brand)),
           parties: upsertPartyAuto(prev.parties, pMeta.sellerName, pMeta.sellerPhone, pMeta.sellerAddress, "Supplier"),
           purchases: [newPurchase, ...prev.purchases],
           inventory: [...newStockItems, ...prev.inventory]
@@ -1495,6 +1523,8 @@
         return { name: stmtParty.trim(), phone: "", address: "" };
       }, [stmtParty, state.parties, state.sales, state.purchases]);
 
+      const isSinglePartyStmt = Boolean(stmtParty.trim());
+
       const statementRows = useMemo(() => {
         const rows = [];
         const pFilter = stmtParty.trim().toLowerCase();
@@ -1597,8 +1627,6 @@
         return { salesSum, purSum, expSum, dueSum, totalAmt };
       }, [statementRows]);
 
-      const isSinglePartyStmt = Boolean(stmtParty.trim());
-
       const statementWhatsAppText = useMemo(() => {
         const headName = isSinglePartyStmt && selectedPartyInfo ? selectedPartyInfo.name : (state.settings.shopName || "SS Mobile");
         const lines = statementRows.map(r =>
@@ -1640,6 +1668,8 @@
           );
         });
       }, [state.purchases, invoiceSearch]);
+
+      const sortedBrands = useMemo(() => mergeBrandsList(state.brands || DEFAULT_BRANDS), [state.brands]);
 
       const renderLogoBadge = () => state.settings.shopLogo
         ? <img src={state.settings.shopLogo} alt="Logo" className="brand-logo-img" />
@@ -1892,17 +1922,14 @@
                       <div className="form-grid" style={{ marginBottom: 12 }}>
                         <div className="field">
                           <label>{lang === "gu" ? "વ્યાપારી / સપ્લાયર નામ" : "Seller / Party Name"}</label>
-                          <div className="input-group-row">
-                            <input
-                              autoComplete="off"
-                              value={pMeta.sellerName}
-                              onFocus={() => setOpenPartyDropdown("purchase")}
-                              onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
-                              onChange={e => { setPMeta({ ...pMeta, sellerName: e.target.value }); setOpenPartyDropdown("purchase"); }}
-                              placeholder="Type name or pick from phone..."
-                            />
-                            <button type="button" className="btn btn-sm btn-primary" onClick={() => handlePickFromPhoneContacts("purchase")}>{t("contactsBtn")}</button>
-                          </div>
+                          <input
+                            autoComplete="off"
+                            value={pMeta.sellerName}
+                            onFocus={() => setOpenPartyDropdown("purchase")}
+                            onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
+                            onChange={e => { setPMeta({ ...pMeta, sellerName: e.target.value }); setOpenPartyDropdown("purchase"); }}
+                            placeholder="Type letter to see saved parties..."
+                          />
                           {renderPartySuggest(pMeta.sellerName, "purchase")}
                         </div>
                         <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Mobile Number"}</label><input value={pMeta.sellerPhone} onChange={e => setPMeta({ ...pMeta, sellerPhone: e.target.value })} /></div>
@@ -1919,7 +1946,70 @@
                               <option value="Used">{t("usedItem")}</option>
                             </select>
                           </div>
-                          <div className="field"><label>{lang === "gu" ? "બ્રાન્ડ" : "Brand"}</label><input value={pItem.brand} onChange={e => setPItem({ ...pItem, brand: e.target.value })} /></div>
+                          <div className="field">
+                            <label>{lang === "gu" ? "બ્રાન્ડ" : "Brand"}</label>
+                            {!addingNewBrand ? (
+                              <div className="input-group-row">
+                                <select
+                                  value={pItem.brand}
+                                  onChange={e => {
+                                    if (e.target.value === "__ADD_NEW_BRAND__") {
+                                      setAddingNewBrand(true);
+                                      setNewBrandInput("");
+                                    } else {
+                                      setPItem({ ...pItem, brand: e.target.value });
+                                    }
+                                  }}
+                                >
+                                  <option value="">{t("selectBrand")}</option>
+                                  {sortedBrands.map(b => (
+                                    <option key={b} value={b}>{b}</option>
+                                  ))}
+                                  <option value="__ADD_NEW_BRAND__">{t("addNewBrandOption")}</option>
+                                </select>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-primary"
+                                  title={t("addNewBrandOption")}
+                                  onClick={() => { setAddingNewBrand(true); setNewBrandInput(""); }}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="input-group-row">
+                                <input
+                                  autoFocus
+                                  placeholder={t("newBrandPlaceholder")}
+                                  value={newBrandInput}
+                                  onChange={e => setNewBrandInput(e.target.value)}
+                                  onKeyDown={e => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      saveBrandName(newBrandInput, true);
+                                    } else if (e.key === "Escape") {
+                                      setAddingNewBrand(false);
+                                      setNewBrandInput("");
+                                    }
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-success"
+                                  onClick={() => saveBrandName(newBrandInput, true)}
+                                >
+                                  Save
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm"
+                                  onClick={() => { setAddingNewBrand(false); setNewBrandInput(""); }}
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            )}
+                          </div>
                           <div className="field"><label>{lang === "gu" ? "મોડલ" : "Model"}</label><input value={pItem.model} onChange={e => setPItem({ ...pItem, model: e.target.value })} /></div>
                           <div className="field">
                             <label>IMEI 1</label>
@@ -1938,7 +2028,7 @@
 
                       {pCart.map((it, idx) => (
                         <div key={it.imei1 + "-" + idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid var(--border)", fontSize: 13 }}>
-                          <div><b>{it.brand} {it.model}</b> ({it.imei1}) · {it.condition}</div>
+                          <div><b>{it.brand} {it.model}</b> ({it.imei1}) · {it.condition === "New" ? t("newItem") : t("usedItem")}</div>
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <b>{fmtINR(it.landedCost)}</b>
                             <button type="button" className="btn btn-sm btn-danger" onClick={() => setPCart(prev => prev.filter((_, i) => i !== idx))}>×</button>
@@ -2042,17 +2132,14 @@
                       <div className="form-grid" style={{ marginBottom: 12 }}>
                         <div className="field">
                           <label>{lang === "gu" ? "ગ્રાહક / વ્યાપારી નામ" : "Customer / Party Name"}</label>
-                          <div className="input-group-row">
-                            <input
-                              autoComplete="off"
-                              value={customerName}
-                              onFocus={() => setOpenPartyDropdown("pos")}
-                              onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
-                              onChange={e => { setCustomerName(e.target.value); setOpenPartyDropdown("pos"); }}
-                              placeholder="Type name or pick from phone..."
-                            />
-                            <button type="button" className="btn btn-sm btn-primary" onClick={() => handlePickFromPhoneContacts("pos")}>{t("contactsBtn")}</button>
-                          </div>
+                          <input
+                            autoComplete="off"
+                            value={customerName}
+                            onFocus={() => setOpenPartyDropdown("pos")}
+                            onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
+                            onChange={e => { setCustomerName(e.target.value); setOpenPartyDropdown("pos"); }}
+                            placeholder="Type letter to see saved parties..."
+                          />
                           {renderPartySuggest(customerName, "pos")}
                         </div>
                         <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Mobile Number"}</label><input value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} /></div>
@@ -2423,7 +2510,12 @@
                           reader.onload = ev => {
                             try {
                               const parsed = JSON.parse(ev.target.result);
-                              mutateBusinessData(prev => ({ ...prev, ...parsed, auth: { ...prev.auth, loggedIn: true } }));
+                              mutateBusinessData(prev => ({
+                                ...prev,
+                                ...parsed,
+                                brands: mergeBrandsList(prev.brands, parsed.brands || []),
+                                auth: { ...prev.auth, loggedIn: true }
+                              }));
                               notify("Backup restored");
                             } catch { notify("Invalid file"); }
                           };
@@ -2613,14 +2705,51 @@
                       </div>
                     </div>
 
-                    <form className="card" onSubmit={handleUpdateCredentials}>
-                      <h3 style={{ marginBottom: 12 }}>{t("updateLogin")}</h3>
-                      <div className="form-grid" style={{ gridTemplateColumns: "1fr" }}>
-                        <div className="field"><label>{t("username")}</label><input value={editUsername} onChange={e => setEditUsername(e.target.value)} required /></div>
-                        <div className="field"><label>{t("password")}</label><input type="password" placeholder="••••••" value={newPass} onChange={e => setNewPass(e.target.value)} /></div>
-                        <button className="btn btn-primary" type="submit">{t("updateLogin")}</button>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                      <form className="card" onSubmit={handleUpdateCredentials}>
+                        <h3 style={{ marginBottom: 12 }}>{t("updateLogin")}</h3>
+                        <div className="form-grid" style={{ gridTemplateColumns: "1fr" }}>
+                          <div className="field"><label>{t("username")}</label><input value={editUsername} onChange={e => setEditUsername(e.target.value)} required /></div>
+                          <div className="field"><label>{t("password")}</label><input type="password" placeholder="••••••" value={newPass} onChange={e => setNewPass(e.target.value)} /></div>
+                          <button className="btn btn-primary" type="submit">{t("updateLogin")}</button>
+                        </div>
+                      </form>
+
+                      <div className="card">
+                        <h3 style={{ marginBottom: 10 }}>{t("manageBrands")} ({sortedBrands.length})</h3>
+                        <div className="input-group-row" style={{ marginBottom: 10 }}>
+                          <input
+                            placeholder={t("newBrandPlaceholder")}
+                            value={settingsBrandInput}
+                            onChange={e => setSettingsBrandInput(e.target.value)}
+                            onKeyDown={e => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                if (saveBrandName(settingsBrandInput, false)) setSettingsBrandInput("");
+                              }
+                            }}
+                            style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)" }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-primary"
+                            onClick={() => {
+                              if (saveBrandName(settingsBrandInput, false)) setSettingsBrandInput("");
+                            }}
+                          >
+                            + Add
+                          </button>
+                        </div>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                          {sortedBrands.map(b => (
+                            <span key={b} className="brand-chip">
+                              {b}
+                              <button type="button" title={t("remove")} onClick={() => removeBrandName(b)}>×</button>
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </form>
+                    </div>
                   </div>
                 )}
               </main>
