@@ -396,7 +396,8 @@
         searchPlaceholder: "Search Name, Mobile No, IMEI...",
         resetFrom01: "Reset Data & Start From 01",
         monthlyStatementTitle: "Monthly Register",
-        printMonthlyPdf: "Print / Save Monthly PDF"
+        printMonthlyPdf: "Print / Save Monthly PDF",
+        contactsBtn: "Contacts"
       },
       gu: {
         appName: "SS Mobile", subTitle: "મોબાઈલ શોપ મેનેજર", loginTitle: "શોપ લોગિન",
@@ -433,7 +434,8 @@
         searchPlaceholder: "નામ, મોબાઈલ નં., IMEI શોધો...",
         resetFrom01: "ડેટા રીસેટ કરી 01 થી શરૂ કરો",
         monthlyStatementTitle: "માસિક રજિસ્ટર",
-        printMonthlyPdf: "માસિક PDF પ્રિન્ટ કરો"
+        printMonthlyPdf: "માસિક PDF પ્રિન્ટ કરો",
+        contactsBtn: "કોન્ટેક્ટ"
       }
     };
 
@@ -663,7 +665,7 @@
       const [activeSaleInvId, setActiveSaleInvId] = useState(null);
       const [activePurchaseInvId, setActivePurchaseInvId] = useState(null);
       const [editingInvoice, setEditingInvoice] = useState(null);
-      const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'sale'|'purchase'|'party', id, label }
+      const [deleteTarget, setDeleteTarget] = useState(null);
       const [deletePassInput, setDeletePassInput] = useState("");
       const [invoiceTabMode, setInvoiceTabMode] = useState("sales");
       const [invoiceSearch, setInvoiceSearch] = useState("");
@@ -883,6 +885,65 @@
           address: String(address || "").trim(),
           type
         }, ...prevParties];
+      };
+
+      const handlePickFromPhoneContacts = async (target) => {
+        const contactsApi = navigator.contacts;
+        if (!contactsApi || typeof contactsApi.select !== "function") {
+          notify(
+            lang === "gu"
+              ? "આ બ્રાઉઝરમાં ફોન કોન્ટેક્ટ ડાયરેક્ટરી સપોર્ટ નથી. સાચવેલ પાર્ટી લિસ્ટમાંથી પસંદ કરો."
+              : "Phone contact directory is not supported in this browser. Use saved parties or type manually."
+          );
+          setOpenPartyDropdown(target);
+          return;
+        }
+
+        try {
+          const props = ["name", "tel"];
+          if (contactsApi.getProperties) {
+            const supported = await contactsApi.getProperties();
+            if (Array.isArray(supported) && supported.includes("address")) {
+              props.push("address");
+            }
+          }
+          const picked = await contactsApi.select(props, { multiple: false });
+          if (!picked || !picked.length) return;
+
+          const c = picked[0];
+          const pickedName = Array.isArray(c.name) ? (c.name[0] || "") : (c.name || "");
+          const rawTel = Array.isArray(c.tel) ? (c.tel[0] || "") : (c.tel || "");
+          const cleanTel = String(rawTel).replace(/[^\d+]/g, "");
+          let pickedAddr = "";
+          if (Array.isArray(c.address) && c.address[0]) {
+            const addrObj = c.address[0];
+            pickedAddr = [addrObj.street, addrObj.city, addrObj.region, addrObj.postalCode].filter(Boolean).join(", ");
+          }
+
+          if (target === "pos") {
+            if (pickedName) setCustomerName(pickedName);
+            if (cleanTel) setCustomerPhone(cleanTel);
+            if (pickedAddr) setCustomerAddress(pickedAddr);
+            mutateBusinessData(prev => ({
+              ...prev,
+              parties: upsertPartyAuto(prev.parties, pickedName, cleanTel, pickedAddr, "Customer")
+            }));
+          } else if (target === "purchase") {
+            if (pickedName) setPMeta(prev => ({ ...prev, sellerName: pickedName }));
+            if (cleanTel) setPMeta(prev => ({ ...prev, sellerPhone: cleanTel }));
+            if (pickedAddr) setPMeta(prev => ({ ...prev, sellerAddress: pickedAddr }));
+            mutateBusinessData(prev => ({
+              ...prev,
+              parties: upsertPartyAuto(prev.parties, pickedName, cleanTel, pickedAddr, "Supplier")
+            }));
+          }
+          setOpenPartyDropdown(null);
+          notify(lang === "gu" ? `${pickedName || cleanTel} બિલમાં ઉમેરાયું` : `Added ${pickedName || cleanTel} to bill`);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            notify(lang === "gu" ? "કોન્ટેક્ટ વાંચી શકાયું નથી" : "Could not access phone contacts");
+          }
+        }
       };
 
       const handleSaveParty = (e) => {
@@ -1536,6 +1597,8 @@
         return { salesSum, purSum, expSum, dueSum, totalAmt };
       }, [statementRows]);
 
+      const isSinglePartyStmt = Boolean(stmtParty.trim());
+
       const statementWhatsAppText = useMemo(() => {
         const headName = isSinglePartyStmt && selectedPartyInfo ? selectedPartyInfo.name : (state.settings.shopName || "SS Mobile");
         const lines = statementRows.map(r =>
@@ -1703,7 +1766,6 @@
 
       const activeSaleInvoice = state.sales.find(s => s.id === activeSaleInvId) || null;
       const activePurchaseInvoice = state.purchases.find(p => p.id === activePurchaseInvId) || null;
-      const isSinglePartyStmt = Boolean(stmtParty.trim());
 
       return (
         <div>
@@ -1830,14 +1892,17 @@
                       <div className="form-grid" style={{ marginBottom: 12 }}>
                         <div className="field">
                           <label>{lang === "gu" ? "વ્યાપારી / સપ્લાયર નામ" : "Seller / Party Name"}</label>
-                          <input
-                            autoComplete="off"
-                            value={pMeta.sellerName}
-                            onFocus={() => setOpenPartyDropdown("purchase")}
-                            onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
-                            onChange={e => { setPMeta({ ...pMeta, sellerName: e.target.value }); setOpenPartyDropdown("purchase"); }}
-                            placeholder="Type letter to see saved parties..."
-                          />
+                          <div className="input-group-row">
+                            <input
+                              autoComplete="off"
+                              value={pMeta.sellerName}
+                              onFocus={() => setOpenPartyDropdown("purchase")}
+                              onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
+                              onChange={e => { setPMeta({ ...pMeta, sellerName: e.target.value }); setOpenPartyDropdown("purchase"); }}
+                              placeholder="Type name or pick from phone..."
+                            />
+                            <button type="button" className="btn btn-sm btn-primary" onClick={() => handlePickFromPhoneContacts("purchase")}>{t("contactsBtn")}</button>
+                          </div>
                           {renderPartySuggest(pMeta.sellerName, "purchase")}
                         </div>
                         <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Mobile Number"}</label><input value={pMeta.sellerPhone} onChange={e => setPMeta({ ...pMeta, sellerPhone: e.target.value })} /></div>
@@ -1977,14 +2042,17 @@
                       <div className="form-grid" style={{ marginBottom: 12 }}>
                         <div className="field">
                           <label>{lang === "gu" ? "ગ્રાહક / વ્યાપારી નામ" : "Customer / Party Name"}</label>
-                          <input
-                            autoComplete="off"
-                            value={customerName}
-                            onFocus={() => setOpenPartyDropdown("pos")}
-                            onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
-                            onChange={e => { setCustomerName(e.target.value); setOpenPartyDropdown("pos"); }}
-                            placeholder="Type letter to see saved parties..."
-                          />
+                          <div className="input-group-row">
+                            <input
+                              autoComplete="off"
+                              value={customerName}
+                              onFocus={() => setOpenPartyDropdown("pos")}
+                              onBlur={() => setTimeout(() => setOpenPartyDropdown(null), 150)}
+                              onChange={e => { setCustomerName(e.target.value); setOpenPartyDropdown("pos"); }}
+                              placeholder="Type name or pick from phone..."
+                            />
+                            <button type="button" className="btn btn-sm btn-primary" onClick={() => handlePickFromPhoneContacts("pos")}>{t("contactsBtn")}</button>
+                          </div>
                           {renderPartySuggest(customerName, "pos")}
                         </div>
                         <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Mobile Number"}</label><input value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} /></div>
