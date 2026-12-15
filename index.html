@@ -745,6 +745,8 @@
       const [activeSaleInvId, setActiveSaleInvId] = useState(null);
       const [activePurchaseInvId, setActivePurchaseInvId] = useState(null);
       const [editingInvoice, setEditingInvoice] = useState(null);
+      const [editingPurchase, setEditingPurchase] = useState(null);
+      const [editingStockItem, setEditingStockItem] = useState(null);
       const [deleteTarget, setDeleteTarget] = useState(null);
       const [deletePassInput, setDeletePassInput] = useState("");
       const [invoiceTabMode, setInvoiceTabMode] = useState("sales");
@@ -1627,17 +1629,103 @@
         const newDue = Math.max(0, newGrand - newRec);
         mutateBusinessData(prev => ({
           ...prev,
-          sales: prev.sales.map(s => s.id === editingInvoice.id ? {
-            ...s,
-            buyerType: editingInvoice.buyerType || "Retail",
-            customerName: editingInvoice.customerName,
-            customerPhone: editingInvoice.customerPhone,
-            grandTotal: newGrand, receivedAmount: newRec, dueAmount: newDue,
-            status: newDue <= 0 ? "Paid" : (newRec > 0 ? "Partial" : "Udhar"),
-            correctionNote: editingInvoice.correctionNote, editedAt: new Date().toLocaleString()
-          } : s)
+          sales: prev.sales.map(s => {
+            if (s.id !== editingInvoice.id) return s;
+            const mCost = (s.mobiles || []).reduce((sum, m) => sum + Number(m.landedCost || 0), 0);
+            const aCost = (s.accessories || []).reduce((sum, a) => sum + Number(a.costPrice || 0) * Number(a.qty || 1), 0);
+            const newGrossProfit = newGrand - (mCost + aCost);
+            return {
+              ...s,
+              buyerType: editingInvoice.buyerType || "Retail",
+              customerName: editingInvoice.customerName,
+              customerPhone: editingInvoice.customerPhone || "",
+              customerAddress: editingInvoice.customerAddress || "",
+              paymentMode: editingInvoice.paymentMode || s.paymentMode || "Cash",
+              grandTotal: newGrand,
+              receivedAmount: newRec,
+              dueAmount: newDue,
+              grossProfit: newGrossProfit,
+              status: newDue <= 0 ? "Paid" : (newRec > 0 ? "Partial" : "Udhar"),
+              correctionNote: editingInvoice.correctionNote || "",
+              editedAt: new Date().toLocaleString()
+            };
+          })
         }));
         setEditingInvoice(null);
+        notify(lang === "gu" ? "વેચાણ બિલ અપડેટ થયું" : "Sale invoice updated");
+      };
+
+      const savePurchaseEdit = (e) => {
+        e.preventDefault();
+        if (!editingPurchase) return;
+        const newTotal = Math.max(0, Number(editingPurchase.totalCost || 0));
+        const newPaid = editingPurchase.paymentMode === "Udhar" ? 0 : Math.max(0, Number(editingPurchase.paidAmount || 0));
+        const newDue = Math.max(0, newTotal - newPaid);
+        mutateBusinessData(prev => ({
+          ...prev,
+          purchases: prev.purchases.map(p => p.id === editingPurchase.id ? {
+            ...p,
+            sourceType: editingPurchase.sourceType || "Supplier",
+            sellerName: editingPurchase.sellerName,
+            sellerPhone: editingPurchase.sellerPhone || "",
+            sellerAddress: editingPurchase.sellerAddress || "",
+            paymentMode: editingPurchase.paymentMode || "Cash",
+            totalCost: newTotal,
+            paidAmount: newPaid,
+            dueAmount: newDue,
+            status: newDue <= 0 ? "Paid" : (newPaid > 0 ? "Partial" : "Udhar")
+          } : p),
+          inventory: prev.inventory.map(item => {
+            if (item.purchaseId !== editingPurchase.id) return item;
+            const origPur = prev.purchases.find(p => p.id === editingPurchase.id);
+            const count = (origPur && Array.isArray(origPur.items) && origPur.items.length) ? origPur.items.length : 1;
+            if (count === 1) {
+              return {
+                ...item,
+                landedCost: newTotal,
+                sellingPrice: Math.round(newTotal * 1.15)
+              };
+            }
+            return item;
+          })
+        }));
+        setEditingPurchase(null);
+        notify(lang === "gu" ? "ખરીદી બિલ અપડેટ થયું" : "Purchase invoice updated");
+      };
+
+      const saveStockEdit = (e) => {
+        e.preventDefault();
+        if (!editingStockItem) return;
+        const newCost = Math.max(0, Number(editingStockItem.landedCost || 0));
+        const newSell = Math.max(0, Number(editingStockItem.sellingPrice || 0));
+        mutateBusinessData(prev => ({
+          ...prev,
+          inventory: prev.inventory.map(it => it.id === editingStockItem.id ? {
+            ...it,
+            brand: editingStockItem.brand,
+            model: editingStockItem.model,
+            imei1: editingStockItem.imei1,
+            ram: editingStockItem.ram || "",
+            memory: editingStockItem.memory || "",
+            network: editingStockItem.network || "5G",
+            condition: editingStockItem.condition,
+            landedCost: newCost,
+            sellingPrice: newSell
+          } : it),
+          sales: prev.sales.map(s => {
+            if (!Array.isArray(s.mobiles) || !s.mobiles.some(m => m.id === editingStockItem.id)) return s;
+            const updatedMobiles = s.mobiles.map(m => m.id === editingStockItem.id ? { ...m, landedCost: newCost } : m);
+            const mCost = updatedMobiles.reduce((sum, m) => sum + Number(m.landedCost || 0), 0);
+            const aCost = (s.accessories || []).reduce((sum, a) => sum + Number(a.costPrice || 0) * Number(a.qty || 1), 0);
+            return {
+              ...s,
+              mobiles: updatedMobiles,
+              grossProfit: Number(s.grandTotal || 0) - (mCost + aCost)
+            };
+          })
+        }));
+        setEditingStockItem(null);
+        notify(lang === "gu" ? "સ્ટોક એન્ટ્રી અપડેટ થઈ" : "Stock entry updated");
       };
 
       const confirmDeleteAction = (e) => {
@@ -2624,7 +2712,10 @@
                         {paymentMode === "Cheque" && (
                           <div className="field"><label>Cheque No.</label><input value={chequeNo} onChange={e => setChequeNo(e.target.value)} required /></div>
                         )}
-                        <div className="field"><label>{lang === "gu" ? "મળેલ" : "Received"}</label><input type="number" placeholder={String(grandTotal)} value={amountReceived} onChange={e => setAmountReceived(e.target.value)} disabled={paymentMode === "Udhar"} /></div>
+                        <div className="field">
+                          <label>{lang === "gu" ? "મળેલ રકમ (અડધી/ઓછી હોય તો લખો)" : "Received Amount (Enter partial/half if less)"}</label>
+                          <input type="number" placeholder={String(grandTotal)} value={amountReceived} onChange={e => setAmountReceived(e.target.value)} disabled={paymentMode === "Udhar"} />
+                        </div>
                       </div>
 
                       <div style={{ marginTop: 14, padding: 12, borderRadius: 10, background: "var(--surface-2)" }}>
@@ -2635,6 +2726,15 @@
                           </div>
                         )}
                         <div style={{ marginTop: 4 }}>{lang === "gu" ? "કુલ બિલ" : "Grand Total"}: <b style={{ fontSize: 18 }}>{fmtINR(grandTotal)}</b></div>
+                        {(() => {
+                          const previewRec = paymentMode === "Udhar" ? 0 : (amountReceived !== "" ? Math.max(0, Number(amountReceived)) : grandTotal);
+                          const previewDue = Math.max(0, grandTotal - previewRec);
+                          return previewDue > 0 ? (
+                            <div style={{ marginTop: 4, color: "var(--danger)", fontWeight: 700, fontSize: 13 }}>
+                              {lang === "gu" ? "બાકી (ઉધાર ખાતામાં જશે)" : "Remaining Due (Auto Udhar)"}: {fmtINR(previewDue)}
+                            </div>
+                          ) : null;
+                        })()}
                       </div>
                       <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
                         <button className="btn btn-success" type="submit" style={{ flex: 1 }}>{t("completeSale")}</button>
@@ -2661,7 +2761,7 @@
                     </div>
                     <div className="table-wrap">
                       <table>
-                        <thead><tr><th>IMEI</th><th>{lang === "gu" ? "મોડલ અને વિગત" : "Model & Specs"}</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "પડતર" : "Cost"}</th><th>{lang === "gu" ? "વેચાણ" : "Sell"}</th><th>{lang === "gu" ? "સ્થિતિ" : "Status"}</th></tr></thead>
+                        <thead><tr><th>IMEI</th><th>{lang === "gu" ? "મોડલ અને વિગત" : "Model & Specs"}</th><th>{lang === "gu" ? "કન્ડિશન" : "Type"}</th><th>{lang === "gu" ? "પડતર" : "Cost"}</th><th>{lang === "gu" ? "વેચાણ" : "Sell"}</th><th>{lang === "gu" ? "સ્થિતિ" : "Status"}</th><th>{lang === "gu" ? "ક્રિયા" : "Action"}</th></tr></thead>
                         <tbody>
                           {state.inventory.filter(item => {
                             if (invCondition === "New" && item.condition !== "New") return false;
@@ -2679,6 +2779,7 @@
                               <td><span className={`badge ${isSecondCond(item.condition) ? "badge-used" : "badge-new"}`}>{isSecondCond(item.condition) ? t("usedItem") : t("newItem")}</span></td>
                               <td>{fmtINR(item.landedCost)}</td><td>{fmtINR(item.sellingPrice)}</td>
                               <td>{item.status}</td>
+                              <td><button type="button" className="btn btn-sm" onClick={() => setEditingStockItem({ ...item })}>{t("editInvoice")}</button></td>
                             </tr>
                           ))}
                         </tbody>
@@ -2773,6 +2874,7 @@
                                 <td>{fmtINR(p.totalCost)}</td>
                                 <td style={{ display: "flex", gap: 6 }}>
                                   <button className="btn btn-sm btn-primary" onClick={() => setActivePurchaseInvId(p.id)}>{t("printInvoice")}</button>
+                                  <button className="btn btn-sm" onClick={() => setEditingPurchase({ ...p })}>{t("editInvoice")}</button>
                                   <button className="btn btn-sm btn-danger" onClick={() => { setDeletePassInput(""); setDeleteTarget({ type: "purchase", id: p.id, label: p.id }); }}>{t("deleteInvoice")}</button>
                                 </td>
                               </tr>
@@ -3484,13 +3586,88 @@
                   </div>
                   <div className="field"><label>{lang === "gu" ? "ગ્રાહક / વ્યાપારી" : "Buyer Name"}</label><input value={editingInvoice.customerName} onChange={e => setEditingInvoice({ ...editingInvoice, customerName: e.target.value })} /></div>
                   <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Mobile Number"}</label><input value={editingInvoice.customerPhone || ""} onChange={e => setEditingInvoice({ ...editingInvoice, customerPhone: e.target.value })} /></div>
-                  <div className="field"><label>{lang === "gu" ? "કુલ" : "Total"}</label><input type="number" value={editingInvoice.grandTotal} onChange={e => setEditingInvoice({ ...editingInvoice, grandTotal: e.target.value })} /></div>
-                  <div className="field"><label>{lang === "gu" ? "મળેલ" : "Paid"}</label><input type="number" value={editingInvoice.receivedAmount} onChange={e => setEditingInvoice({ ...editingInvoice, receivedAmount: e.target.value })} /></div>
-                  <div className="field"><label>{lang === "gu" ? "નોંધ" : "Note"}</label><input value={editingInvoice.correctionNote || ""} onChange={e => setEditingInvoice({ ...editingInvoice, correctionNote: e.target.value })} /></div>
+                  <div className="field">
+                    <label>{lang === "gu" ? "ચુકવણી પ્રકાર" : "Payment Mode"}</label>
+                    <select value={editingInvoice.paymentMode || "Cash"} onChange={e => setEditingInvoice({ ...editingInvoice, paymentMode: e.target.value })}>
+                      <option value="Cash">{t("cash")}</option>
+                      <option value="Online">{t("online")}</option>
+                      <option value="Udhar">{t("udhar")}</option>
+                      <option value="Cheque">{t("cheque")}</option>
+                    </select>
+                  </div>
+                  <div className="field"><label>{lang === "gu" ? "કુલ બિલ રકમ" : "Grand Total (₹)"}</label><input type="number" value={editingInvoice.grandTotal} onChange={e => setEditingInvoice({ ...editingInvoice, grandTotal: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "મળેલ રકમ (Paid)" : "Received Amount (₹)"}</label><input type="number" value={editingInvoice.receivedAmount} onChange={e => setEditingInvoice({ ...editingInvoice, receivedAmount: e.target.value })} /></div>
+                  <div className="field" style={{ gridColumn: "1 / -1" }}><label>{lang === "gu" ? "નોંધ" : "Note"}</label><input value={editingInvoice.correctionNote || ""} onChange={e => setEditingInvoice({ ...editingInvoice, correctionNote: e.target.value })} /></div>
+                </div>
+                <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: "var(--danger)" }}>
+                  {lang === "gu" ? "બાકી રકમ" : "Remaining Due"}: {fmtINR(Math.max(0, Number(editingInvoice.grandTotal || 0) - Number(editingInvoice.receivedAmount || 0)))}
                 </div>
                 <div style={{ marginTop: 14, display: "flex", gap: 8 }}>
                   <button className="btn btn-primary" type="submit">Save</button>
                   <button className="btn" type="button" onClick={() => setEditingInvoice(null)}>Cancel</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {editingPurchase && (
+            <div className="modal-backdrop no-print" onClick={() => setEditingPurchase(null)}>
+              <form className="modal-card" onClick={e => e.stopPropagation()} onSubmit={savePurchaseEdit}>
+                <h3 style={{ marginBottom: 12 }}>{t("editInvoice")} - {editingPurchase.id}</h3>
+                <div className="form-grid">
+                  <div className="field">
+                    <label>{lang === "gu" ? "પ્રકાર" : "Source Type"}</label>
+                    <select value={editingPurchase.sourceType || "Supplier"} onChange={e => setEditingPurchase({ ...editingPurchase, sourceType: e.target.value })}>
+                      <option value="Supplier">{t("supplierRole")}</option>
+                      <option value="RetailCustomer">{t("buyFromCustomer")}</option>
+                    </select>
+                  </div>
+                  <div className="field"><label>{lang === "gu" ? "સપ્લાયર / ગ્રાહક નામ" : "Seller Name"}</label><input value={editingPurchase.sellerName} onChange={e => setEditingPurchase({ ...editingPurchase, sellerName: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "મોબાઈલ નંબર" : "Mobile Number"}</label><input value={editingPurchase.sellerPhone || ""} onChange={e => setEditingPurchase({ ...editingPurchase, sellerPhone: e.target.value })} /></div>
+                  <div className="field">
+                    <label>{lang === "gu" ? "ચુકવણી પ્રકાર" : "Payment Mode"}</label>
+                    <select value={editingPurchase.paymentMode || "Cash"} onChange={e => setEditingPurchase({ ...editingPurchase, paymentMode: e.target.value })}>
+                      <option value="Cash">{t("cash")}</option>
+                      <option value="Online">{t("online")}</option>
+                      <option value="Udhar">{t("udhar")}</option>
+                      <option value="Cheque">{t("cheque")}</option>
+                    </select>
+                  </div>
+                  <div className="field"><label>{lang === "gu" ? "કુલ ખરીદી રકમ" : "Total Cost (₹)"}</label><input type="number" value={editingPurchase.totalCost} onChange={e => setEditingPurchase({ ...editingPurchase, totalCost: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "ચુકવેલ રકમ" : "Paid Amount (₹)"}</label><input type="number" value={editingPurchase.paidAmount} onChange={e => setEditingPurchase({ ...editingPurchase, paidAmount: e.target.value })} /></div>
+                </div>
+                <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: "var(--danger)" }}>
+                  {lang === "gu" ? "બાકી આપવાના" : "Remaining Payable"}: {fmtINR(Math.max(0, Number(editingPurchase.totalCost || 0) - Number(editingPurchase.paidAmount || 0)))}
+                </div>
+                <div style={{ marginTop: 14, display: "flex", gap: 8 }}>
+                  <button className="btn btn-primary" type="submit">Save</button>
+                  <button className="btn" type="button" onClick={() => setEditingPurchase(null)}>Cancel</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {editingStockItem && (
+            <div className="modal-backdrop no-print" onClick={() => setEditingStockItem(null)}>
+              <form className="modal-card" onClick={e => e.stopPropagation()} onSubmit={saveStockEdit}>
+                <h3 style={{ marginBottom: 12 }}>{lang === "gu" ? "સ્ટોક અને પડતર કિંમત સુધારો" : "Edit Stock & Cost Price"}</h3>
+                <div className="form-grid">
+                  <div className="field"><label>{lang === "gu" ? "બ્રાન્ડ" : "Brand"}</label><input value={editingStockItem.brand} onChange={e => setEditingStockItem({ ...editingStockItem, brand: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "મોડલ" : "Model"}</label><input value={editingStockItem.model} onChange={e => setEditingStockItem({ ...editingStockItem, model: e.target.value })} /></div>
+                  <div className="field"><label>IMEI 1</label><input value={editingStockItem.imei1} onChange={e => setEditingStockItem({ ...editingStockItem, imei1: e.target.value })} /></div>
+                  <div className="field">
+                    <label>{lang === "gu" ? "કન્ડિશન" : "Condition"}</label>
+                    <select value={isSecondCond(editingStockItem.condition) ? "Second" : "New"} onChange={e => setEditingStockItem({ ...editingStockItem, condition: e.target.value })}>
+                      <option value="New">{t("newItem")}</option>
+                      <option value="Second">{t("usedItem")}</option>
+                    </select>
+                  </div>
+                  <div className="field"><label>{lang === "gu" ? "ખરીદી / પડતર કિંમત (Cost)" : "Landed Cost Price (₹)"}</label><input type="number" value={editingStockItem.landedCost} onChange={e => setEditingStockItem({ ...editingStockItem, landedCost: e.target.value })} /></div>
+                  <div className="field"><label>{lang === "gu" ? "વેચાણ કિંમત (Sell)" : "Default Sell Price (₹)"}</label><input type="number" value={editingStockItem.sellingPrice} onChange={e => setEditingStockItem({ ...editingStockItem, sellingPrice: e.target.value })} /></div>
+                </div>
+                <div style={{ marginTop: 14, display: "flex", gap: 8 }}>
+                  <button className="btn btn-primary" type="submit">Save</button>
+                  <button className="btn" type="button" onClick={() => setEditingStockItem(null)}>Cancel</button>
                 </div>
               </form>
             </div>
