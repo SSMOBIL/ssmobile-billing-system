@@ -2560,16 +2560,33 @@
                           ))}
                         </div>
                       </div>
-                      <div className="input-group-row" style={{ marginBottom: 10 }}>
+                      <div className="input-group-row" style={{ marginBottom: 8 }}>
                         <input placeholder="IMEI / Model..." value={posSearch} onChange={e => setPosSearch(e.target.value)} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)" }} />
-                        <button type="button" className="btn btn-sm" onClick={() => setScannerTarget("pos")}>Scan</button>
+                        <button type="button" className="btn btn-sm btn-primary" onClick={() => setScannerTarget("pos")}>Scan</button>
+                      </div>
+                      <div className="field" style={{ marginBottom: 10 }}>
+                        <label>{lang === "gu" ? "મોબાઈલ ડ્રોપડાઉન (ટેપ કરતા જ એડ થશે)" : "Quick Select Mobile (Tap to Add)"}</label>
+                        <select
+                          value=""
+                          onChange={e => {
+                            const chosen = availableMobiles.find(x => x.id === e.target.value);
+                            if (chosen) addMobileToCart(chosen);
+                          }}
+                        >
+                          <option value="">-- {lang === "gu" ? "મોબાઈલ પસંદ કરો..." : "Tap to select available mobile..."} ({availableMobiles.length}) --</option>
+                          {availableMobiles.map(m => (
+                            <option key={m.id} value={m.id}>
+                              {m.brand} {m.model} · IMEI: {m.imei1} · {isSecondCond(m.condition) ? t("usedItem") : t("newItem")} · {fmtINR(m.sellingPrice)}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                       <div className="table-wrap" style={{ maxHeight: 220, overflowY: "auto" }}>
                         <table>
                           <thead><tr><th>{lang === "gu" ? "મોડલ" : "Model"}</th><th>IMEI</th><th>{lang === "gu" ? "પ્રકાર" : "Type"}</th><th>{lang === "gu" ? "કિંમત" : "Price"}</th><th></th></tr></thead>
                           <tbody>
                             {availableMobiles.map(m => (
-                              <tr key={m.id}>
+                              <tr key={m.id} onClick={() => addMobileToCart(m)} style={{ cursor: "pointer" }}>
                                 <td>
                                   <div>{m.brand} {m.model}</div>
                                   {formatSpecsLine(m) && <div style={{ fontSize: 10.5, color: "var(--muted)" }}>{formatSpecsLine(m)}</div>}
@@ -2587,16 +2604,31 @@
                       <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
                         <h4 style={{ marginBottom: 8 }}>{t("accessories")} (1+)</h4>
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
-                          <div className="field" style={{ flex: 2, minWidth: 160 }}>
-                            <label>{t("accessories")}</label>
-                            <select value={selectedAccId} onChange={e => handleSelectAccessory(e.target.value)}>
-                              <option value="">-- {t("accessories")} --</option>
+                          <div className="field" style={{ flex: 2, minWidth: 180 }}>
+                            <label>{lang === "gu" ? "એસેસરીઝ (ટેપ કરતા જ એડ થશે)" : "Accessories (Tap to Add)"}</label>
+                            <select
+                              value=""
+                              onChange={e => {
+                                const accId = e.target.value;
+                                if (!accId) return;
+                                const acc = state.accessories.find(a => a.id === accId);
+                                if (!acc) return;
+                                const qty = Math.max(1, Number(accQty || 1));
+                                const customRate = accRateInput !== "" ? Math.max(0, Number(accRateInput)) : Number(acc.sellPrice || 0);
+                                if (acc.stock < qty) { notify(lang === "gu" ? "પૂરતો સ્ટોક નથી" : "Insufficient stock"); return; }
+                                setCartAccessories(prev => {
+                                  const ex = prev.find(x => x.id === acc.id);
+                                  if (ex) return prev.map(x => x.id === acc.id ? { ...x, qty: Math.min(acc.stock, x.qty + qty), sellPrice: customRate } : x);
+                                  return [...prev, { ...acc, sellPrice: customRate, qty, maxStock: acc.stock }];
+                                });
+                              }}
+                            >
+                              <option value="">-- {lang === "gu" ? "એસેસરીઝ પસંદ કરો..." : "Tap accessory to add..."} --</option>
                               {state.accessories.map(a => <option key={a.id} value={a.id}>{a.name} ({a.stock}) - {fmtINR(a.sellPrice)}</option>)}
                             </select>
                           </div>
                           <div className="field" style={{ width: 92 }}><label>{t("rate")}</label><input type="number" min="0" value={accRateInput} onChange={e => setAccRateInput(e.target.value)} /></div>
                           <div className="field" style={{ width: 68 }}><label>{t("qty")}</label><input type="number" min="1" value={accQty} onChange={e => setAccQty(e.target.value)} /></div>
-                          <button type="button" className="btn btn-primary" style={{ height: 38 }} onClick={addAccessoryToCart}>+</button>
                         </div>
                       </div>
 
